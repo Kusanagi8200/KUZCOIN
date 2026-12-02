@@ -1,10 +1,10 @@
-# Installation, tests et déploiement — FHC2
+# Installation, testing, and deployment - FHC2
 
-Ce guide sépare volontairement les opérations locales réversibles des transactions irréversibles sur Base Sepolia. **Aucun déploiement n'est réalisé par la seule installation.**
+This guide intentionally separates local and reversible operations from blockchain transactions. **Installing the project never deploys a contract.**
 
-## Étape 1 — Vérifier l'environnement Linux
+## Step 1 - Check the Linux environment
 
-Machine cible envisagée --> **FHC2**. Ne pas exécuter les commandes sur le VPS pour ce jalon.
+Intended machine --> **FHC2**. Do not perform this initial setup on the VPS.
 
 ~~~bash
 git --version
@@ -13,7 +13,7 @@ forge --version
 cast --version
 ~~~
 
-Si Forge et Cast sont absents, installer Foundry depuis la source officielle, après vérification du script d'installation en usage interne.
+If Forge and Cast are unavailable, install Foundry using the official installer, after reviewing the downloaded script in accordance with your internal security practices.
 
 ~~~bash
 curl -L https://foundry.paradigm.xyz -o /tmp/foundryup-install.sh
@@ -21,9 +21,9 @@ less /tmp/foundryup-install.sh
 bash /tmp/foundryup-install.sh
 ~~~
 
-Selon le shell et les instructions de l'installateur, recharger son environnement, puis exécuter **foundryup**. Vérifier ensuite **forge --version** et **cast --version**. Les binaires Foundry sont généralement installés pour l'utilisateur courant.
+Reload the shell environment as directed by the installer, then run **foundryup**. Verify that **forge --version** and **cast --version** return installed versions. Foundry usually installs its binaries for the current user.
 
-## Étape 2 — Récupérer les sources
+## Step 2 - Clone the repository
 
 ~~~bash
 git clone https://github.com/Kusanagi8200/KUZCOIN.git
@@ -31,17 +31,17 @@ cd KUZCOIN
 git status --short
 ~~~
 
-Avant toute édition d'un fichier existant, créer une sauvegarde horodatée. Les commandes du dépôt ne modifient pas de configuration de service système.
+Before editing an existing local file, create a timestamped backup. The commands in this guide do not change system service configuration.
 
-## Étape 3 — Installer les dépendances épinglées
+## Step 3 - Install pinned Solidity dependencies
 
 ~~~bash
 forge install --no-git foundry-rs/forge-std@v1.9.7 OpenZeppelin/openzeppelin-contracts@v5.4.0
 ~~~
 
-Les bibliothèques sont installées localement sous **lib/**. Ce dossier est ignoré dans Git. La commande exige un accès à GitHub.
+The libraries are installed locally into **lib/**. This directory is ignored by Git. GitHub network access is required.
 
-## Étape 4 — Compiler et tester
+## Step 4 - Compile and test
 
 ~~~bash
 forge build
@@ -49,64 +49,64 @@ forge test -vv
 forge fmt --check
 ~~~
 
-Vérifier les résultats réels, ne pas déduire une réussite du seul contenu du dépôt.
+Inspect the actual command output. Do not assume the tests passed just because the test files exist.
 
-## Étape 5 — Valider le réseau Base Sepolia
+## Step 5 - Verify the Base Sepolia network
 
 ~~~bash
 cast chain-id --rpc-url https://sepolia.base.org
 ~~~
 
-Résultat attendu --> **84532**. Ne pas poursuivre si un autre chain ID est retourné. Le RPC public est soumis à des limitations de débit.
+Expected result --> **84532**. Stop if a different chain ID is returned. The public RPC may enforce rate limits.
 
-## Étape 6 — Préparer les deux wallets de test
+## Step 6 - Prepare two test wallets
 
-Prévoir deux adresses publiques --> un **déployeur** et une **trésorerie**. Les deux peuvent être des wallets EVM existants **strictement réservés au testnet**. Pour importer un compte dans le keystore chiffré Foundry, la commande suivante demande la clé en mode interactif puis un mot de passe de chiffrement, sans mettre la clé dans la ligne de commande.
+Prepare separate public addresses for the **deployer** and **treasury** wallets. Both must be dedicated to the test network. To import a wallet into a Foundry encrypted keystore, the following command prompts for the private key interactively and requests an encryption password without putting the private key on the command line.
 
 ~~~bash
 cast wallet import kuzcoin-deployer --interactive
 ~~~
 
-Pour la trésorerie, on peut utiliser un wallet externe avec signature native, ou importer un second wallet de test de la même façon.
+The treasury can use a separate EVM wallet with native signing, or another encrypted keystore.
 
 ~~~bash
 cast wallet import kuzcoin-treasury --interactive
 ~~~
 
-Ne jamais publier les éléments secrets saisis. Ne pas réutiliser des clés associées à des fonds réels. Conserver les sauvegardes des wallets hors du dépôt.
+Do not publish the entered secrets. Never reuse wallets containing real funds. Back up wallet recovery material securely, outside the repository.
 
-## Étape 7 — Obtenir de l'ETH de test
+## Step 7 - Obtain test ETH
 
-Utiliser un faucet adapté à **Base Sepolia**, en vérifiant qu'il fournit bien de l'ETH sur le **chain ID 84532**. Les limites et conditions des faucets changent. La trésorerie devra aussi disposer d'ETH de test pour envoyer les KUZ, et les bénéficiaires en auront besoin s'ils veulent effectuer des transferts.
+Use a faucet that explicitly supports **Base Sepolia** and confirm that it funds wallets on **chain ID 84532**. Faucet limits and access requirements can change. The treasury will need test ETH to distribute KUZ, while recipients need test ETH to transfer received KUZ.
 
-Pour consulter un solde d'adresse publique -->
+Read the balance of a public address:
 
 ~~~bash
 cast balance <PUBLIC_DEPLOYER_ADDRESS> --rpc-url https://sepolia.base.org
 ~~~
 
-## Étape 8 — Simuler le déploiement (sans --broadcast)
+## Step 8 - Simulate deployment (without --broadcast)
 
-Configurer **l'adresse publique** de trésorerie (pas une clé) dans le shell.
+Set the **public** treasury address in the shell. This is not a private key.
 
 ~~~bash
 export KUZ_TREASURY_ADDRESS=<PUBLIC_TREASURY_ADDRESS>
 forge script script/DeployKuzCoin.s.sol:DeployKuzCoin --rpc-url base_sepolia
 ~~~
 
-Le script refuse toute chaîne dont l'ID n'est pas **84532**. Vérifier la simulation et l'adresse de trésorerie avant toute diffusion.
+The deployment script rejects all networks except **chain ID 84532**. Inspect the simulation trace and confirm the treasury address before proceeding.
 
-## Étape 9 — Déployer seulement après autorisation
+## Step 9 - Deploy only after explicit authorization
 
-Opération on-chain --> nécessite un wallet déployeur alimenté en ETH de test, une simulation réussie et un accord explicite.
+This is an on-chain operation. It requires a funded deployer wallet, a successful simulation, and explicit approval.
 
 ~~~bash
 forge script script/DeployKuzCoin.s.sol:DeployKuzCoin --rpc-url base_sepolia --account kuzcoin-deployer --broadcast
 ~~~
 
-L'outil doit demander le mot de passe du keystore au besoin. Récupérer l'adresse du contrat et le hash du déploiement à partir des résultats réels. Ne jamais inventer ces valeurs.
+Foundry may request the encrypted keystore password. Record the deployed contract address and deployment transaction hash from the **actual tool output**. Never invent these values.
 
-## Étape 10 — Contrôler le contrat publié
+## Step 10 - Verify the deployed contract
 
 ~~~bash
 cast call <TOKEN_ADDRESS> "name()(string)" --rpc-url https://sepolia.base.org
@@ -115,10 +115,10 @@ cast call <TOKEN_ADDRESS> "totalSupply()(uint256)" --rpc-url https://sepolia.bas
 cast call <TOKEN_ADDRESS> "balanceOf(address)(uint256)" <PUBLIC_TREASURY_ADDRESS> --rpc-url https://sepolia.base.org
 ~~~
 
-L'offre brute attendue est de **10000000000000000000000000** unités. Confirmer les transactions sur [Base Sepolia Explorer](https://sepolia.basescan.org). Les distributions de test sont décrites dans [DISTRIBUTION.md](DISTRIBUTION.md).
+The expected raw total supply is **10000000000000000000000000** base units. Verify deployment and subsequent transfers on [Base Sepolia Explorer](https://sepolia.basescan.org). See [DISTRIBUTION.md](DISTRIBUTION.md) for the manual distribution workflow.
 
-## En cas d'échec
+## Error handling
 
-Conserver le texte exact du message et arrêter la procédure au premier échec. Ne pas exécuter à nouveau une commande de déploiement ou de transfert sans vérifier si une transaction a déjà été diffusée.
+Preserve the exact error message and stop at the first failure. Never retry a deployment or token transfer without first checking whether the previous transaction was already broadcast.
 
 **THE KUZ NETWORK - KUSANAGI8200 - @2026**

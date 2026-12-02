@@ -5,10 +5,10 @@ import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 
 /**
  * @title KuzCoin
- * @notice Jeton ERC-20 de laboratoire, destiné à Base Sepolia.
- * @dev Offre initiale de 10 millions, créée une seule fois dans le constructeur.
- *      Aucune fonction publique ou externe de mint/burn, aucun privilège d'owner.
- *      Le contrat n'est ni proxy ni upgradeable.
+ * @notice Laboratory ERC-20 token intended for Base Sepolia.
+ * @dev Fixed initial supply of 10 million tokens, minted once in the constructor.
+ *      No public or external mint/burn functions and no owner privileges.
+ *      The contract is neither a proxy nor upgradeable.
  */
 contract KuzCoin is ERC20 {
     uint256 public constant INITIAL_SUPPLY = 10_000_000 * 10 ** 18;
@@ -16,7 +16,7 @@ contract KuzCoin is ERC20 {
     error InvalidTreasury();
 
     /**
-     * @param treasury Adresse publique qui reçoit l'intégralité de l'offre initiale.
+     * @param treasury Public wallet address receiving the entire initial supply.
      */
     constructor(address treasury) ERC20("KUZAI Coin", "KUZ") {
         if (treasury == address(0)) revert InvalidTreasury();

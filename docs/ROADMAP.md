@@ -1,38 +1,38 @@
-# Roadmap — KUZCOIN
+# KUZCOIN - Roadmap
 
-| Phase | Objet | Vérification demandée | État initial |
+| Phase | Objective | Required verification | Initial status |
 | --- | --- | --- | --- |
-| 0 | Dépôt, README, contrat, documentation | Fichiers visibles sur GitHub | En cours de publication |
-| 1 | Environnement sur FHC2 | forge --version, forge build, forge test -vv | À faire |
-| 2 | Wallets et ETH de test | Adresses publiques, chain ID 84532, soldes | À faire |
-| 3 | Simulation du déploiement | Trace Forge sans diffusion et paramètres vérifiés | À faire |
-| 4 | Déploiement Base Sepolia | Adresse de contrat + hash de transaction | À faire |
-| 5 | Contrôles du contrat | name, symbol, decimals, totalSupply, treasury | À faire |
-| 6 | Deux wallets de test | Envoi et retour de KUZ vérifiés sur explorer | À faire |
-| 7 | Distribution gratuite manuelle | Journal des allocations et hash de chaque transfert | À faire |
-| 8 | Étude d'une interface KUZAI.ORG | Spécifications, API, risques et autorisation | Optionnel |
+| 0 | Repository, README, contract, documentation | Files visible on GitHub | Published; review ongoing |
+| 1 | FHC2 development environment | forge --version, forge build, forge test -vv | Not started |
+| 2 | Wallets and test ETH | Public addresses, chain ID 84532, balances | Not started |
+| 3 | Deployment simulation | Forge trace without broadcast, reviewed parameters | Not started |
+| 4 | Base Sepolia deployment | Contract address and transaction hash | Not started |
+| 5 | On-chain contract verification | name, symbol, decimals, totalSupply, treasury balance | Not started |
+| 6 | Two-wallet transfer test | Transfer and return transfer verified on explorer | Not started |
+| 7 | Free manual distribution | Allocation log and transfer hashes | Not started |
+| 8 | KUZAI.ORG integration assessment | Specifications, API design, security review, approval | Optional |
 
-## Conditions avant chaque phase
+## Validation gates
 
-**Passage phase 1 → 2** --> compilation sans erreur et tests réussis, avec sorties terminal réelles.
+**Phase 1 to 2** --> A successful build and tests, demonstrated by actual terminal output.
 
-**Passage phase 2 → 3** --> réseau RPC identifié comme Base Sepolia (84532), wallets distincts, ETH uniquement de test, sauvegarde sécurisée des accès.
+**Phase 2 to 3** --> The RPC identifies as Base Sepolia (chain ID 84532); separate wallets and test ETH have been prepared and securely backed up.
 
-**Passage phase 3 → 4** --> transaction simulée, trésorerie correcte, coûts gas compris, autorisation explicite de déploiement.
+**Phase 3 to 4** --> A successful simulation, verified treasury address, understood transaction fees, and explicit deployment approval.
 
-**Passage phase 4 → 5** --> hash et adresse vérifiables sur Base Sepolia Explorer.
+**Phase 4 to 5** --> The contract address and deployment transaction are independently verifiable on Base Sepolia Explorer.
 
-**Passage phase 5 → 6** --> offre de 10 millions KUZ confirmée et créditée à la bonne trésorerie.
+**Phase 5 to 6** --> The 10 million KUZ fixed supply and treasury balance have been confirmed.
 
-**Passage phase 6 → 7** --> transferts et soldes confirmés entre au moins deux wallets.
+**Phase 6 to 7** --> Confirmed transfers and token balances between at least two independent wallets.
 
-Le dépôt initial **ne réalise aucune transaction**. Ne pas déclarer une phase terminée sur la seule présence du code source.
+Simply publishing the repository **does not execute a blockchain transaction**. Never mark a phase complete based on source files alone.
 
-## Livrables complémentaires éventuels
+## Potential future deliverables
 
-- Un registre CSV/SQLite des distributions.
-- Un petit outil CLI pour les transferts avec un keystore chiffré.
-- Une interface web sur KUZAI.ORG après revue de sécurité.
-- Un tableau des frais estimés et des quotas de test ETH.
+- A CSV or SQLite distribution register.
+- A minimal CLI transfer tool using an encrypted wallet keystore.
+- A KUZAI.ORG interface after a security review.
+- A gas usage and test ETH funding report.
 
 **THE KUZ NETWORK - KUSANAGI8200 - @2026**

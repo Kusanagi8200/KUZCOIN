@@ -1,35 +1,35 @@
-# Distribution et transferts de KUZ
+# KUZ distribution and transfers
 
-## Principe
+## Overview
 
-Au déploiement, le contrat crée **10 000 000 KUZ** sur l'adresse publique de trésorerie. La trésorerie pourra attribuer gratuitement un certain nombre de KUZ à un utilisateur fournissant **son adresse publique** compatible EVM.
+At deployment, the contract creates **10,000,000 KUZ** and allocates them to the designated public treasury address. The treasury can then distribute KUZ free of charge to participants who provide a **public EVM-compatible wallet address**.
 
-Aucun paiement, achat ou inscription sur une plateforme d'échange n'est nécessaire pour recevoir les KUZ de test. Ne jamais demander la clé privée ou la phrase de récupération d'un participant.
+A participant does not need to buy tokens or join an exchange to receive test KUZ. Never ask a participant for a private key or recovery phrase.
 
-## Qui paie le gas ?
+## Who pays the transaction fees?
 
-- **Déploiement** --> le wallet déployeur, en ETH Base Sepolia de test.
-- **Envoi de KUZ par la trésorerie** --> la trésorerie paie le gas.
-- **Envoi de KUZ par un bénéficiaire** --> le bénéficiaire paie le gas en ETH de test.
-- **Envoi d'ETH de test à un bénéficiaire** --> la trésorerie paie le gas de cette transaction, et son solde d'ETH diminue du montant envoyé et des frais.
+- **Contract deployment** --> The deployer wallet, in Base Sepolia test ETH.
+- **Treasury sends KUZ** --> The treasury wallet pays gas.
+- **Recipient sends KUZ onward** --> The recipient wallet pays gas in test ETH.
+- **Treasury sends test ETH to a participant** --> The treasury pays the transfer fee and its ETH balance decreases by the transferred amount plus gas.
 
-Les jetons KUZ ne servent pas à payer les frais réseau. Les frais sont calculés par la blockchain et varient.
+KUZ tokens themselves cannot be used to pay native network transaction fees. Actual gas costs depend on current blockchain conditions.
 
-## Méthode manuelle prévue
+## Planned manual distribution procedure
 
-1. Le participant transmet une adresse publique EVM.
-2. Contrôler le format de l'adresse et sa destination Base Sepolia.
-3. Définir l'allocation KUZ et vérifier que le solde de trésorerie suffit.
-4. Envoyer les KUZ depuis le wallet de trésorerie, avec signature locale.
-5. Récupérer le hash de transaction et vérifier le statut sur l'explorer.
-6. Inscrire l'envoi dans le registre, en évitant les doublons.
-7. Sur demande, envisager une petite allocation d'ETH Base Sepolia de test pour permettre des transferts ultérieurs.
+1. Obtain the participant's public EVM address.
+2. Validate its format and confirm that the participant is using Base Sepolia.
+3. Approve an allocation and verify the treasury's KUZ balance.
+4. Sign and send the KUZ transfer from the treasury wallet.
+5. Obtain the transaction hash and verify its status using the explorer.
+6. Log the allocation and transaction hash, with a check against duplicate distributions.
+7. If required, consider a small transfer of Base Sepolia test ETH to cover a participant's future transaction fees.
 
-Les quotas par destinataire et la politique d'ETH de test **ne sont pas encore fixés**.
+Per-recipient allocations and test ETH funding limits **have not been defined yet**.
 
-## Vérification en lecture seule après le déploiement
+## Read-only checks after deployment
 
-Remplacer les placeholders par des **adresses publiques réelles**. Ne pas exécuter tant que le contrat n'a pas d'adresse vérifiée.
+Replace placeholders with **actual public addresses**. Do not execute these commands until a contract address has been verified.
 
 ~~~bash
 cast call <TOKEN_ADDRESS> "name()(string)" --rpc-url https://sepolia.base.org
@@ -38,20 +38,20 @@ cast call <TOKEN_ADDRESS> "totalSupply()(uint256)" --rpc-url https://sepolia.bas
 cast call <TOKEN_ADDRESS> "balanceOf(address)(uint256)" <WALLET_ADDRESS> --rpc-url https://sepolia.base.org
 ~~~
 
-Le total supply brut doit être **10000000000000000000000000** unités (10 millions fois 10^18).
+Expected raw total supply --> **10000000000000000000000000** base units (10 million multiplied by 10^18).
 
-## Exemple de transfert signé
+## Example of a signed KUZ transfer
 
-À utiliser uniquement lors de la phase de distribution, après vérification des adresses, montants et soldes, avec le keystore chiffré du wallet de trésorerie.
+Only use this command during the approved distribution phase, after checking the recipient address, balance, and amount. It uses the encrypted keystore of the treasury wallet.
 
 ~~~bash
 cast send <TOKEN_ADDRESS> "transfer(address,uint256)" <RECIPIENT_ADDRESS> "$(cast to-wei 25 ether)" --rpc-url https://sepolia.base.org --account kuzcoin-treasury
 ~~~
 
-Ici **25 ether** est uniquement une conversion mathématique de 25 × 10^18 unités ERC-20 via la commande Cast. La transaction transfère **25 KUZ**, pas 25 ETH.
+In this example, **25 ether** is only a unit conversion performed by Cast: 25 multiplied by 10^18 ERC-20 base units. This sends **25 KUZ**, not 25 ETH.
 
-## Intégration future
+## Future web integration
 
-Un formulaire KUZAI.ORG pourrait enregistrer l'adresse publique et la demande de KUZ, sans jamais recueillir de secrets. L'envoi effectif nécessite un service de signature isolé avec quotas, idempotence, journal et protection contre les abus. Cette infrastructure n'existe pas dans la première version.
+A KUZAI.ORG request form could store a public wallet address and a token request without collecting secrets. The actual transfer would require an isolated signing service with quotas, idempotency, logging, and abuse prevention. That service is **not part of the current prototype**.
 
 **THE KUZ NETWORK - KUSANAGI8200 - @2026**

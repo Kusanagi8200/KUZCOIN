@@ -1,51 +1,53 @@
-# KUZCOIN — KUZAI Coin
+# KUZCOIN - KUZAI Coin
 
-**THE KUZ NETWORK — BUILD LOCAL. KEEP CONTROL. OWN THE STACK.**
+**THE KUZ NETWORK - BUILD LOCAL. KEEP CONTROL. OWN THE STACK.**
 
-Projet open source de laboratoire pour créer et transférer un jeton **ERC-20 de test** sur **Base Sepolia**. Objectif --> expérimenter la création, les wallets, les transactions, la distribution et l'intégration future à KUZAI.ORG.
+An open-source laboratory project to create and transfer an **ERC-20 test token** on **Base Sepolia**. The goal is to experiment with token creation, EVM wallets, blockchain transactions, free distribution, and possible future integration with KUZAI.ORG.
 
-> **Statut au 2 décembre 2026** --> code initial et documentation publiés. Contrat NON déployé. Aucun jeton distribué. Les tests sur FHC2 restent à exécuter.
+> **Project status - December 2, 2026** --> Initial source code and documentation published. Contract NOT deployed. No tokens distributed. Build and tests on FHC2 have not yet been performed.
 
-## Spécifications retenues
+## Project specifications
 
-| Propriété | Valeur |
+| Property | Value |
 | --- | --- |
-| Nom | KUZAI Coin |
-| Symbole | KUZ |
+| Token name | KUZAI Coin |
+| Symbol | KUZ |
 | Standard | ERC-20 |
-| Offre initiale fixe | 10 000 000 KUZ |
-| Décimales | 18 |
-| Émission | En une seule fois dans le constructeur |
-| Attribution initiale | Wallet de trésorerie choisi au déploiement |
-| Réseau | Base Sepolia (réseau de test) |
+| Fixed initial supply | 10,000,000 KUZ |
+| Decimals | 18 |
+| Minting | One-time mint in the constructor |
+| Initial allocation | Treasury wallet specified at deployment |
+| Network | Base Sepolia (testnet) |
 | Chain ID | 84532 |
-| RPC HTTP | https://sepolia.base.org |
+| Public HTTP RPC | https://sepolia.base.org |
 | Explorer | https://sepolia.basescan.org |
-| Frais de transactions | ETH de test, payés par l'émetteur de chaque transaction |
-| Distribution | Gratuite, sans contrepartie financière |
+| Transaction fees | Test ETH, paid by the sender |
+| Distribution | Free, with no financial consideration |
 
-Les jetons **KUZ de test n'ont aucune valeur monétaire garantie**, ne sont pas un placement et ne peuvent pas être échangés contre de l'ETH réel via ce projet. Le code est volontairement minimal --> pas de taxe, pas de vente, pas de fonction publique de création de tokens, pas de proxy et pas de privilège administrateur dans le contrat.
+**KUZ test tokens have no guaranteed monetary value** and are not an investment product. This project does not provide an exchange for real ETH. The contract is deliberately simple: no transfer tax, token sale, public mint function, proxy, or privileged administrator.
 
-## Organisation
+## Repository structure
 
-| Chemin | Fonction |
+| Path | Purpose |
 | --- | --- |
-| src/KuzCoin.sol | Contrat Solidity ERC-20 à offre fixe |
-| test/KuzCoin.t.sol | Tests unitaires et fuzzing |
-| script/DeployKuzCoin.s.sol | Déploiement limité à Base Sepolia |
-| foundry.toml | Configuration Foundry |
-| remappings.txt | Chemins des dépendances |
-| docs/INSTALLATION.md | Installation sur Linux/FHC2, tests, déploiement |
-| docs/ARCHITECTURE.md | Architecture et rôle du VPS |
-| docs/DISTRIBUTION.md | Processus de transferts et financement en ETH de test |
-| docs/SECURITE.md | Précautions sur les wallets, clés et déploiement |
-| docs/ROADMAP.md | Phases et validations attendues |
-| docs/DECISIONS.md | Cadrage issu de la discussion du 23 novembre 2026 |
-| .github/workflows/ci.yml | Compilation et tests automatisés GitHub Actions |
+| src/KuzCoin.sol | Fixed-supply ERC-20 smart contract |
+| test/KuzCoin.t.sol | Unit tests and fuzz tests |
+| script/DeployKuzCoin.s.sol | Deployment script restricted to Base Sepolia |
+| foundry.toml | Foundry project configuration |
+| remappings.txt | Solidity dependency import paths |
+| docs/INSTALLATION.md | FHC2/Linux setup, testing, and deployment |
+| docs/ARCHITECTURE.md | Network, wallet, and VPS architecture |
+| docs/DISTRIBUTION.md | Manual distribution and test ETH funding |
+| docs/SECURITY.md | Security requirements and key management |
+| docs/ROADMAP.md | Project phases and validation gates |
+| docs/DECISIONS.md | Decisions from the initial discussion |
+| .github/workflows/ci.yml | GitHub Actions build and test workflow |
 
-## Démarrage local
+## Local quick start
 
-Prérequis --> **git** et **Foundry** installé sur le poste de développement (FHC2 envisagé). Aucune opération ci-dessous ne publie de contrat ou ne dépense d'ETH.
+Requirements --> **git** and **Foundry** (including forge and cast) installed on the intended development machine, FHC2.
+
+The following commands compile and test locally. They **do not deploy a contract or spend ETH**.
 
 ~~~bash
 git clone https://github.com/Kusanagi8200/KUZCOIN.git
@@ -55,31 +57,33 @@ forge build
 forge test -vv
 ~~~
 
-Les dépendances sont figées sur des tags identifiés pour l'initialisation. Pour installer Foundry, vérifier le réseau, configurer un wallet chiffré, simuler puis diffuser un déploiement --> [guide complet](docs/INSTALLATION.md).
+Dependency versions are pinned to specific release tags for the initial prototype. See the [complete installation guide](docs/INSTALLATION.md) for installing Foundry, checking the network, preparing encrypted wallets, simulating deployment, and broadcasting a deployment transaction.
 
-## Plan de réalisation
+## Development plan
 
-1. **Initialiser** le dépôt, le contrat et la documentation.
-2. **Installer et tester localement** sur FHC2 et confirmer les résultats de compilation.
-3. **Créer ou préparer** deux wallets séparés (déployeur et trésorerie), puis obtenir de l'ETH Base Sepolia via un faucet.
-4. **Simuler** et **déployer** le contrat uniquement sur Base Sepolia après validation.
-5. **Vérifier sur l'explorer** l'adresse du contrat, le total supply et le solde de la trésorerie.
-6. **Tester les transferts KUZ** entre deux wallets, avec frais en ETH de test.
-7. **Organiser la distribution gratuite**, d'abord manuellement, puis éventuellement depuis KUZAI.ORG.
+1. **Initialize** the repository, contract, and documentation.
+2. **Build and test locally** on FHC2 and review actual command results.
+3. **Prepare** separate deployer and treasury wallets, then obtain Base Sepolia test ETH from a faucet.
+4. **Simulate and deploy** only on Base Sepolia after explicit approval.
+5. **Verify** the contract address, total supply, and treasury balance on the explorer.
+6. **Test KUZ transfers** between two independent wallets, including test ETH transaction fees.
+7. **Distribute KUZ for free**, initially through a manual and auditable workflow.
+8. **Consider a KUZAI.ORG interface** only after the manual workflow and security controls are validated.
 
-Suivi détaillé --> [roadmap](docs/ROADMAP.md).
+See the [roadmap](docs/ROADMAP.md) for phase completion criteria.
 
-## Principes de sécurité
+## Security principles
 
-Les clés privées, phrases de récupération, mots de passe et jetons d'API **ne doivent jamais entrer dans Git**. Ne jamais déposer de fonds réels sur les wallets de démonstration. Ne pas réutiliser une clé privée de production.
+Never commit private keys, recovery phrases, wallet passwords, or API tokens. Never deposit real funds into demonstration wallets or reuse production private keys.
 
-La blockchain et les wallets vivent sur Base Sepolia. **Aucun nœud blockchain ni VPS n'est requis pour les transferts**. Le VPS éventuel servira à héberger une interface ou une API, avec une gestion des signatures distincte et sécurisée.
+The token contract and wallet balances live on Base Sepolia. **Neither a self-hosted blockchain node nor a VPS is required for basic token transfers.** A future VPS application may host a request form or API, with signing isolated from the public web application.
 
-## Références techniques
+## Technical references
 
-- [Base](https://docs.base.org/) et [Base Sepolia Explorer](https://sepolia.basescan.org)
+- [Base documentation](https://docs.base.org/)
+- [Base Sepolia Explorer](https://sepolia.basescan.org)
 - [OpenZeppelin ERC-20](https://docs.openzeppelin.com/contracts/5.x/erc20)
 - [Foundry](https://getfoundry.sh/)
-- [Licence MIT](LICENSE)
+- [MIT License](LICENSE)
 
 **THE KUZ NETWORK - KUSANAGI8200 - @2026**

@@ -1,57 +1,57 @@
-# Architecture technique
+# Technical architecture
 
-## Vue d'ensemble
+## Overview
 
 ~~~text
-                  [FHC2 — Linux / Foundry]
-                     | code, tests
-                     | signature deployment
+                  [FHC2 - Linux / Foundry]
+                     | code and tests
+                     | deployment signing
                      v
-                  [RPC HTTPS Base Sepolia]
+                  [Base Sepolia HTTPS RPC]
                      |
                      v
-                [Réseau Base Sepolia]
+                 [Base Sepolia network]
                      |
-                [KuzCoin ERC-20]
+                 [KuzCoin ERC-20]
                      |
         +------------+--------------+
         |                           |
- [Wallet trésorerie]          [Wallet participants]
-    10 M KUZ initiaux           KUZ reçus / envoyés
+ [Treasury wallet]          [Participant wallets]
+  10 million KUZ initially     KUZ received and sent
         |                           |
-        +------ transferts ERC-20 --+
-               gas payé en ETH de test
+        +------ ERC-20 transfers ---+
+            fees paid in test ETH
 
- [VPS KUZAI.ORG] — option future, pas nécessaire en phase 1
-        | interface de demande, historique, API
+ [KUZAI.ORG VPS] - Future option, not required for phase 1
+        | request interface, records, API
         v
- [Service de distribution] — à concevoir et sécuriser
+ [Distribution service] - To be designed and secured
 ~~~
 
-## Rôle des composants
+## Component responsibilities
 
-**FHC2** --> poste de développement et d'administration. Compilation avec Forge, tests avec Forge, simulation des scripts, signature avec keystore chiffré.
+**FHC2** --> Development and administration workstation. Forge builds and tests the contract, simulates deployment scripts, and signs transactions using encrypted local keys.
 
-**Base Sepolia** --> blockchain publique de test. Elle héberge le contrat et inscrit les transactions. Les transferts ne requièrent pas que FHC2 ou le VPS reste en ligne.
+**Base Sepolia** --> Public test blockchain. It hosts the contract and records transactions. Wallet transfers do not depend on FHC2 or the VPS remaining online.
 
-**Wallet déployeur** --> signe le déploiement et paie le gas en ETH de test. Il peut être distinct de la trésorerie.
+**Deployer wallet** --> Signs deployment and pays for the deployment transaction in test ETH. It may be different from the treasury.
 
-**Wallet trésorerie** --> reçoit les 10 millions de KUZ. Il signe les distributions manuelles de KUZ et règle ses propres frais de transaction en ETH de test.
+**Treasury wallet** --> Receives the complete 10 million KUZ supply. It signs manual token distributions and pays its own transaction fees in test ETH.
 
-**Wallet participant** --> détient des KUZ et signe ses transferts. Pour envoyer des KUZ, il doit avoir de l'ETH de test sur Base Sepolia.
+**Participant wallet** --> Holds and transfers KUZ. To send KUZ, the participant needs test ETH on Base Sepolia.
 
-**VPS KUZAI.ORG** --> futur hébergement d'une interface ou d'une API, jamais une condition préalable. Aucun service VPS à installer dans le jalon initial.
+**KUZAI.ORG VPS** --> Possible future home for a request interface or API. No VPS service needs to be installed in the initial milestone.
 
-## Flux minimal
+## Minimal token lifecycle
 
-1. FHC2 teste et simule le script de déploiement.
-2. Le déployeur publie KuzCoin sur Base Sepolia.
-3. Le contrat crédite la trésorerie de l'offre entière.
-4. La trésorerie envoie une quantité déterminée à une adresse publique.
-5. Le destinataire peut consulter son solde et retransférer des KUZ si son wallet possède suffisamment d'ETH de test.
+1. Build, test, and simulate the deployment script on FHC2.
+2. Broadcast the approved KuzCoin deployment on Base Sepolia.
+3. Mint the complete fixed supply to the designated treasury wallet.
+4. Transfer a specified allocation from the treasury to a recipient's public wallet address.
+5. Allow the recipient to check their balance and transfer KUZ when sufficient test ETH is available.
 
-## Contrôles d'intégration ultérieure
+## Requirements for a future web integration
 
-Une API de distribution doit inclure validation d'adresse, règles anti-abus, limitation des montants, journal transactionnel, traitement des échecs et contrôle des doubles envois. Aucune clé privée ne doit être intégrée à une page PHP/JS publique, à un dépôt Git ou à un fichier servi par Apache.
+A distribution API would need address validation, anti-abuse limits, transaction logging, idempotency, retry handling, and controls against duplicate payouts. **Never place signing private keys inside a public PHP/JavaScript page, a Git repository, or Apache-served files.**
 
 **THE KUZ NETWORK - KUSANAGI8200 - @2026**
