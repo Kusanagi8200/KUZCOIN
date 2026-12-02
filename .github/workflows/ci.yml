@@ -18,7 +18,7 @@ jobs:
         with:
           version: stable
       - name: Install pinned dependencies
-        run: forge install --no-commit foundry-rs/forge-std@v1.9.7 OpenZeppelin/openzeppelin-contracts@v5.4.0
+        run: forge install --no-git foundry-rs/forge-std@v1.9.7 OpenZeppelin/openzeppelin-contracts@v5.4.0
       - name: Compile
         run: forge build
       - name: Run tests
