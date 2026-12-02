@@ -50,7 +50,7 @@ Prérequis --> **git** et **Foundry** installé sur le poste de développement (
 ~~~bash
 git clone https://github.com/Kusanagi8200/KUZCOIN.git
 cd KUZCOIN
-forge install foundry-rs/forge-std@v1.9.7 OpenZeppelin/openzeppelin-contracts@v5.4.0
+forge install --no-git foundry-rs/forge-std@v1.9.7 OpenZeppelin/openzeppelin-contracts@v5.4.0
 forge build
 forge test -vv
 ~~~
