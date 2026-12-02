@@ -36,7 +36,7 @@ Avant toute édition d'un fichier existant, créer une sauvegarde horodatée. Le
 ## Étape 3 — Installer les dépendances épinglées
 
 ~~~bash
-forge install foundry-rs/forge-std@v1.9.7 OpenZeppelin/openzeppelin-contracts@v5.4.0
+forge install --no-git foundry-rs/forge-std@v1.9.7 OpenZeppelin/openzeppelin-contracts@v5.4.0
 ~~~
 
 Les bibliothèques sont installées localement sous **lib/**. Ce dossier est ignoré dans Git. La commande exige un accès à GitHub.
