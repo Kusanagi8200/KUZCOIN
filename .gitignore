@@ -1,0 +1,26 @@
+# Foundry build artifacts
+cache/
+out/
+broadcast/
+lib/
+coverage/
+lcov.info
+
+# Local environment and sensitive material
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*.keystore
+keystore/
+keystores/
+wallets/
+secrets/
+private/
+*.log
+.DS_Store
+.vscode/
+.idea/
