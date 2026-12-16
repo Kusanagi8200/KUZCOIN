@@ -10,8 +10,8 @@
   "project": "KUZCOIN",
   "provenance": "FHC2_LOCAL_BASE_SEPOLIA_RPC",
   "schema_version": 1,
-  "source_commit": "2bfb16e7a8f59b4d597883e3b154a535acfff19e",
+  "source_commit": "d75295e6be49b9fb2588c944ff9c3e5a47d28188",
   "step": "STEP-02",
-  "step_id": "KUZCOIN-02-FHC2-NETWORK-001",
+  "step_id": "KUZCOIN-02-FHC2-NETWORK-002",
   "step_status": "PASS"
 }
