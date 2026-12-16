@@ -1,0 +1,226 @@
+"""Use a disposable local remote. No GitHub, Foundry installation or wallet needed."""
+import io
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+from unittest.mock import patch
+
+SOURCE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(SOURCE / "tools"))
+import dev_flow as d
+import gogit_public as g
+import kuz_git as k
+
+
+def sample_log():
+    lines = [f"[PASS] {name} (gas: 1)" for name in sorted(g.TESTS)]
+    lines.append("Ran 1 test suite in 2ms: 7 tests passed, 0 failed, 0 skipped (7 total tests)")
+    return "\n".join(lines).encode()
+
+
+class Flow(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        base = Path(temp.name).resolve()
+        self.root = base / "working"
+        self.root.mkdir()
+        self.enterContext(patch.dict(os.environ, {"GIT_CONFIG_GLOBAL": os.devnull,
+                                                  "GIT_CONFIG_NOSYSTEM": "1"}))
+        self.enterContext(patch.object(k, "ROOT", self.root))
+        self.out = self.enterContext(redirect_stdout(io.StringIO()))
+        k.git("init", "--quiet", "-b", "main")
+        k.git("config", "user.name", "Local Test")
+        k.git("config", "user.email", "test@example.invalid")
+        for path in (d.DRAFT, g.history(g.BASELINE), g.PRODUCER, Path("tools/kuz_git.py"),
+                     Path("tools/dev_flow.py")):
+            (self.root / path).parent.mkdir(exist_ok=True, parents=True)
+            shutil.copyfile(SOURCE / path, self.root / path)
+        shutil.copyfile(SOURCE / g.history(g.BASELINE), self.root / k.LATEST)
+        self.commit_all("fixture")
+        k.git("init", "--quiet", "--bare", "-b", "main", str(base / "remote.git"))
+        k.git("remote", "add", "origin", str(base / "remote.git"))
+        k.git("push", "-u", "origin", "main")
+        git = k.git
+
+        def local(*args):
+            if args[:2] == ("remote", "get-url"):
+                return k.URL + ".git"
+            return git(*args)
+
+        self.enterContext(patch.object(k, "git", local))
+        self.enterContext(patch.object(k, "api", self.api))
+        self.threads, self.comments, self.posts = [], [], []
+        self.timeout = False
+
+    def commit_all(self, message):
+        k.git("add", "--all")
+        k.git("commit", "-q", "-m", message)
+
+    def api(self, endpoint, payload=None):
+        if endpoint == "user":
+            return {"login": k.OWNER}
+        self.assertEqual(endpoint, "graphql")
+        query, args = payload["query"], payload["variables"]
+        page = {"hasNextPage": False, "endCursor": None}
+        if "discussionCategories" in query:
+            return {"data": {"repository": {"id": "repo", "nameWithOwner": k.REPO,
+                    "discussionCategories": {"nodes": [{"id": "cat", "name": d.CATEGORY}],
+                                             "pageInfo": page}}}}
+        if query in (d.DISCUSSIONS, d.COMMENTS):
+            a, b, values = (("repository", "discussions", self.threads) if query == d.DISCUSSIONS
+                            else ("node", "comments", self.comments))
+            return {"data": {a: {b: {"nodes": values, "pageInfo": page}}}}
+        self.assertIn(query, (d.CREATE, d.COMMENT))
+        value = args["input"]
+        self.posts.append(query)
+        obj = {"id": str(len(self.posts)), "url": k.URL + "/discussions/7", "body": value["body"],
+               "createdAt": "2026-12-16T00:00:00Z", "author": {"login": k.OWNER}}
+        if query == d.CREATE:
+            self.assertEqual(value["repositoryId"], "repo")
+            obj.update(title=value["title"], category={"id": value["categoryId"]})
+            self.threads.append(obj)
+            result = {"createDiscussion": {"discussion": obj}}
+        else:
+            self.assertEqual(value["discussionId"], self.threads[0]["id"])
+            obj["url"] += "#discussioncomment-9"
+            self.comments.append(obj)
+            result = {"addDiscussionComment": {"comment": obj}}
+        if self.timeout:
+            raise TimeoutError
+        return {"data": result}
+
+    def publish_build(self):
+        head = k.ready()
+        step = g.PREFIX + "001"
+        metrics = dict(g.test_counts(sample_log()), build_pass=1, format_pass=1)
+        data = k.encode(g.result(step, head, metrics))
+        k.publish_files(head, {k.LATEST: data, g.history(step): data}, "build report")
+
+    def test_round_trip_and_duplicate_commands(self):
+        d.process(d.START, True)
+        d.process(d.START, True)
+        self.publish_build()
+        d.process(d.FINAL, True)
+        d.process(d.FINAL, True)
+        self.assertEqual(self.posts, [d.CREATE, d.COMMENT])
+        for command in [d.START, d.FINAL]:
+            req, rec = d.paths(command)
+            receipt = json.loads(k.committed(rec))
+            self.assertEqual(receipt["request_sha256"], k.sha(k.committed(req)))
+            self.assertEqual(receipt["status"], "PUBLISHED")
+        self.assertEqual(k.ready(), k.git("rev-parse", "origin/main"))
+        self.assertEqual(len(list((self.root / ".git/kuzcoin-backups").glob("*.bundle"))), 5)
+
+    def test_read_only_default(self):
+        head = k.ready()
+        self.assertEqual(g.read_report()["step_status"], "REVIEW")
+        d.process(d.START, False)
+        self.assertEqual(k.ready(), head)
+        self.assertFalse(self.posts)
+
+    def test_no_start(self):
+        with self.assertRaisesRegex(ValueError, "No verified START"):
+            d.process(d.FINAL, True)
+        self.assertFalse(self.posts)
+
+    def test_remote_ci_cannot_close_a_local_step(self):
+        d.process(d.START, True)
+        with self.assertRaisesRegex(ValueError, "Preflight"):
+            d.process(d.FINAL, True)
+        self.assertFalse(self.comments)
+
+    def test_interruption_after_start_or_final(self):
+        for command in (d.START, d.FINAL):
+            if command == d.FINAL:
+                self.publish_build()
+            self.timeout = True
+            with self.assertRaises(TimeoutError):
+                d.process(command, True)
+            self.timeout = False
+            d.process(command, True)
+            self.assertEqual(self.posts.count(d.CREATE if command == d.START else d.COMMENT), 1)
+            self.assertTrue((self.root / d.paths(command)[1]).is_file())
+
+    def test_unknown_outcome_blocks_retry(self):
+        with patch.object(d, "send", side_effect=TimeoutError), self.assertRaises(TimeoutError):
+            d.process(d.START, True)
+        with self.assertRaisesRegex(ValueError, "Uncertain"):
+            d.process(d.START, True)
+        self.assertFalse(self.posts)
+
+    def test_tampered_receipt(self):
+        d.process(d.START, True)
+        self.publish_build()
+        (self.root / d.paths(d.START)[1]).write_text("{}")
+        self.commit_all("change receipt")
+        k.git("push")
+        with self.assertRaisesRegex(ValueError, "START receipt"):
+            d.process(d.FINAL, True)
+        self.assertFalse(self.comments)
+
+    def test_changed_author(self):
+        d.process(d.START, True)
+        self.threads[0]["author"]["login"] = "stranger"
+        with self.assertRaisesRegex(ValueError, "Conflicting"):
+            d.process(d.START, True)
+
+    def test_no_extra_fields_or_stale_reports(self):
+        self.publish_build()
+        clean = g.read_report(final=True)
+        changed = dict(clean, debug="not for publication")
+        for rel in (g.history(clean["step_id"]), k.LATEST):
+            (self.root / rel).write_bytes(k.encode(changed))
+        self.commit_all("additional data")
+        with self.assertRaisesRegex(ValueError, "Noncanonical"):
+            g.read_report(final=True)
+
+    def test_backup_failure(self):
+        with patch.object(k, "backup", side_effect=OSError), self.assertRaises(OSError):
+            d.process(d.START, True)
+        self.assertFalse(self.posts)
+        self.assertFalse((self.root / d.paths(d.START)[0]).exists())
+
+    def test_invalid_forge_log(self):
+        for data in [b"", sample_log().replace(b"0 skipped", b"1 skipped"),
+                     sample_log().replace(b"testMetadata()", b"testNew()")]:
+            with self.assertRaises(ValueError):
+                g.test_counts(data)
+
+    def test_pagination(self):
+        page1 = {"nodes": [1], "pageInfo": {"hasNextPage": True, "endCursor": "A"}}
+        page2 = {"nodes": [2], "pageInfo": {"hasNextPage": False}}
+        with patch.object(d, "graphql", side_effect=[{"repo": {"items": p}}
+                                                    for p in (page1, page2)]):
+            self.assertEqual(list(d.pages("", "repo", "items")), [1, 2])
+
+    def test_dirty_tree(self):
+        (self.root / "unknown").touch()
+        with self.assertRaisesRegex(ValueError, "clean"):
+            d.process(d.START, True)
+        self.assertFalse(self.posts)
+
+    def test_incomplete_or_extra_metrics_blocked(self):
+        metrics = dict(g.test_counts(sample_log()), build_pass=1, format_pass=1)
+        for extra in ({"build_pass": 0}, {"tests_passed": 5}, {"private": "do not send"}):
+            with self.assertRaises(ValueError):
+                g.result(g.PREFIX + "001", k.ready(), dict(metrics, **extra))
+
+    def test_edited_contract_invalidates_report(self):
+        self.publish_build()
+        (self.root / "src").mkdir()
+        (self.root / "src/KuzCoin.sol").write_text("// changed")
+        self.commit_all("contract changed")
+        with self.assertRaisesRegex(ValueError, "Code changed"):
+            g.read_report(final=True)
+
+    def test_gogit_never_publishes(self):
+        with patch.object(sys, "argv", ["dev_flow.py", "GOGIT", "--publish"]):
+            with self.assertRaisesRegex(ValueError, "read-only"):
+                d.main()
+        self.assertFalse(self.posts)
