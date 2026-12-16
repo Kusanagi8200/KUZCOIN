@@ -133,10 +133,18 @@ def merge_publication(head, tip):
     check(re.fullmatch(re.escape(URL) + r"/pull/[1-9][0-9]*", url),
           "Unexpected PR URL")
     print("PUBLICATION_PR=" + url, flush=True)
-    run("gh", "pr", "merge", url, "--repo", REPO, "--auto", "--merge",
-        "--match-head-commit", tip)
+    # Do not request auto-merge before checks: while protection is disabled,
+    # GitHub could merge immediately. Explicitly verify all three jobs first.
     run("gh", "pr", "checks", url, "--repo", REPO, "--watch",
         "--interval", "10", timeout=900)
+    checks = json.loads(run("gh", "pr", "checks", url, "--repo", REPO,
+                            "--json", "name,state"))
+    for name in ("php", "offline-tests", "solidity"):
+        matches = [item for item in checks if item["name"] == name]
+        check(len(matches) == 1 and matches[0]["state"] == "SUCCESS",
+              "Mandatory CI missing or unsuccessful: " + name)
+    run("gh", "pr", "merge", url, "--repo", REPO, "--auto", "--merge",
+        "--match-head-commit", tip)
     # Checks can finish before GitHub records the merge.
     import time
     for _ in range(60):
