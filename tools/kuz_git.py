@@ -6,6 +6,7 @@ import os
 import subprocess
 import sys
 import re
+import time
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
@@ -123,18 +124,26 @@ def backup(head):
     print("BACKUP_SHA256=" + digest)
 
 
-def verify_publication_ci(tip):
+def verify_publication_ci(tip, waiting=False):
     """Use REST rather than gh pr checks --json (absent in gh 2.45)."""
+    pending = False
     for workflow, name in ((456585990, "php"), (456393057, "offline-tests"),
                            (437734243, "solidity")):
         result = api(f"repos/{REPO}/actions/workflows/{workflow}/runs"
                      f"?head_sha={tip}&event=pull_request&per_page=100")
         runs = result["workflow_runs"]
+        if waiting and result["total_count"] == len(runs) == 0:
+            pending = True
+            continue
         check(result["total_count"] == len(runs) == 1,
               "Mandatory CI missing or ambiguous: " + name)
         item = runs[0]
-        check(item["head_sha"] == tip and item["event"] == "pull_request"
-              and item["status"] == "completed" and item["conclusion"] == "success",
+        check(item["head_sha"] == tip and item["event"] == "pull_request",
+              "Mandatory CI identity mismatch: " + name)
+        if waiting and item["status"] in ("queued", "in_progress", "requested", "waiting", "pending"):
+            pending = True
+            continue
+        check(item["status"] == "completed" and item["conclusion"] == "success",
               "Mandatory CI unsuccessful: " + name)
         jobs = api(f"repos/{REPO}/actions/runs/{item['id']}/jobs?per_page=100")
         matches = [job for job in jobs["jobs"] if job["name"] == name]
@@ -142,6 +151,18 @@ def verify_publication_ci(tip):
               and matches[0]["status"] == "completed"
               and matches[0]["conclusion"] == "success",
               "Mandatory CI job unsuccessful: " + name)
+
+    return not pending
+
+
+def wait_publication_ci(tip):
+    deadline = time.monotonic() + 900
+    while True:
+        if verify_publication_ci(tip, waiting=True):
+            verify_publication_ci(tip)
+            return
+        check(time.monotonic() < deadline, "Mandatory CI timeout; recover existing PR")
+        time.sleep(10)
 
 
 def merge_publication(head, tip):
@@ -156,9 +177,7 @@ def merge_publication(head, tip):
     print("PUBLICATION_PR=" + url, flush=True)
     # Do not request auto-merge before checks: while protection is disabled,
     # GitHub could merge immediately. Explicitly verify all three jobs first.
-    run("gh", "pr", "checks", url, "--repo", REPO, "--watch",
-        "--interval", "10", timeout=900)
-    verify_publication_ci(tip)
+    wait_publication_ci(tip)
     pr = api(f"repos/{REPO}/pulls/{url.rsplit('/', 1)[1]}")
     check(pr["head"]["sha"] == tip and pr["base"]["sha"] == head
           and pr["base"]["ref"] == "main" and pr["state"] == "open",
@@ -168,7 +187,6 @@ def merge_publication(head, tip):
     run("gh", "pr", "merge", url, "--repo", REPO, "--auto", "--merge",
         "--match-head-commit", tip)
     # Checks can finish before GitHub records the merge.
-    import time
     for _ in range(60):
         pr = json.loads(run("gh", "pr", "view", url, "--repo", REPO,
                             "--json", "state,headRefOid,mergeCommit,baseRefName"))
