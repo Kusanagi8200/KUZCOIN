@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KUZCOIN Wallet Manager</title>
+<style>body{background:#101820;color:#e5edf5;font:16px system-ui;margin:0}main{max-width:900px;margin:auto;padding:28px}h1{font-size:28px}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}article{border:1px solid #405363;border-radius:12px;padding:20px;background:#17242e}small,p{overflow-wrap:anywhere}strong{font-size:24px;display:block;margin:10px 0}a{color:#8ed8ff}button{padding:10px 18px;background:#b9e8ff;border:0;border-radius:6px;cursor:pointer}#status{color:#b9e8ff}</style>
+<main><h1>KUZCOIN Wallet Manager</h1><p>BASE SEPOLIA / CHAIN ID 84532</p><p id="status" role="status">Loading...</p><button id="refresh">Refresh balances</button><p>Total supply: <span id="supply">Unavailable</span></p><section id="wallets"></section><p><a href="https://sepolia.basescan.org/address/0x1Ef45ceBD38765bc37933eBd9DDC150577dBaa6a">Contract and token activity on BaseScan</a></p><p>Signing and transfers are disabled in this release.</p></main>
+<script>
+const status=document.getElementById('status'), wallets=document.getElementById('wallets'), supply=document.getElementById('supply');
+function node(tag,text){const n=document.createElement(tag);n.textContent=text;return n}
+async function refresh(){status.textContent='Loading...';wallets.replaceChildren();supply.textContent='Unavailable';try{const r=await fetch('api.php',{cache:'no-store'});if(!r.ok)throw Error();const d=await r.json();for(const [role,w] of Object.entries(d.wallets)){const card=document.createElement('article');card.append(node('h2',role.toUpperCase()),node('small',w.address),node('strong',w.eth+' ETH'),node('strong',w.kuz+' KUZ'));const a=node('a','Transaction history on BaseScan');a.href='https://sepolia.basescan.org/address/'+w.address;card.append(a);wallets.append(card)}supply.textContent=d.supply+' KUZ';status.textContent='Snapshot block '+d.block;}catch{status.textContent='RPC unavailable. No verified balances.';wallets.replaceChildren();supply.textContent='Unavailable';}}
+document.getElementById('refresh').addEventListener('click',refresh);refresh();
+</script></html>

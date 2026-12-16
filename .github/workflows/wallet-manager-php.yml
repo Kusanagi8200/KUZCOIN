@@ -1,0 +1,14 @@
+name: Wallet Manager PHP checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  php:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: PHP syntax and exact arithmetic
+        run: |
+          find wallet-manager -name '*.php' -print0 | xargs -0 -n1 php -l
+          php wallet-manager/tests/units.php
