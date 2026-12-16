@@ -1,8 +1,8 @@
 # KUZCOIN development log
 
-The START/FINAL Discussion workflow covers STEP-01 local Foundry validation. START opens that thread and FINAL adds one evidence-based comment. The completed STEP-02 Base Sepolia network checkpoint uses a single FINAL Discussion post in **Development Log**, with no retrospective START. No posts are sent to LinkedIn, YouTube or other repositories. No private keys, deployments or on-chain transactions are involved.
+The historical START/FINAL Discussion workflow covers STEP-01 local Foundry validation. A generic engine for STEP-03 onward was merged in PR #8. START opens that thread and FINAL adds one evidence-based comment. The completed STEP-02 Base Sepolia network checkpoint uses a single FINAL Discussion post in **Development Log**, with no retrospective START. No posts are sent to LinkedIn, YouTube or other repositories. No private keys, deployments or on-chain transactions are involved.
 
-STEP-01 START and FINAL are published with matching receipts. A separate [STEP-02 network producer](STEP-02-GOGIT.md) has published a sanitized Base Sepolia chain-ID report. The STEP-02 FINAL opens one Discussion containing the checked report link; it closes only the read-only network checkpoint. Wallets and funding remain pending. The STEP-02 Discussion must not be reported as published until the remote post and matching receipt are verified.
+STEP-01 START and FINAL are published with matching receipts. A separate [STEP-02 network producer](STEP-02-GOGIT.md) has published a sanitized Base Sepolia chain-ID report. The STEP-02 FINAL opens one Discussion containing the checked report link; it closes only the read-only network checkpoint. Wallets and funding remain pending. The STEP-02 FINAL [receipt](../automation/dev-flow/receipts/STEP-02-final.json) records Discussion #7. The STEP-03 START [receipt](../automation/dev-flow/receipts/STEP-03-start.json) records Discussion #9. These receipts record publication readback by the tools; they are not independent live Discussion checks.
 
 ## Read results
 
@@ -38,6 +38,19 @@ The producer only publishes fixed numeric results, controlled identifiers and so
 For STEP-02, `python3 -B tools/gogit_network.py` previews the read-only RPC check. `--publish` requires explicit authorization and writes the controlled network report to latest and immutable history. The `GOGIT` reader selects the validator for the step identified by latest. It never publishes and does not infer a wallet, funding or deployment status from a network PASS.
 
 Before each Git write the tool verifies a timestamped Git bundle and its SHA-256 under the local Git directory. It checks staged paths and content, commits only the intended files, performs a normal push and checks synchronization. A branch rule that disallows direct pushes will block publication. Never force a push.
+
+## Generic engine (STEP-03 onward)
+
+PR #8 merged the generic engine after both Solidity and DEV-FLOW CI workflows passed. The implementation report is [available here](../reports/assistant-results/dev-flow-implementation.json). Use FHC2 and a clean, synchronized main checkout.
+
+```bash
+python3 -B tools/dev_flow_generic.py START-DEV-FLOW --step STEP-03
+python3 -B tools/dev_flow_generic.py START-DEV-FLOW --step STEP-03 --publish
+```
+
+The second command is an explicitly authorized publication, not a preview. STEP-03 START is already recorded; repeating it should verify the existing receipt and matching remote post rather than create a duplicate.
+
+FINAL uses `python3 -B tools/dev_flow_generic.py FINAL-DEV-FLOW --step STEP-03` and requires a registered acceptance validator. The registry is currently empty, so FINAL is blocked. The generic engine reads committed START drafts but does not yet pin their digests as the legacy engine does. Initial unit tests do not cover all publication and recovery scenarios. Automatic lifecycle triggers and generic GOGIT CLI dispatch are not implemented. The legacy GOGIT CLI supports STEP-01 and STEP-02 only.
 
 ## Recovery
 
