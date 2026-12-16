@@ -1,0 +1,19 @@
+{
+  "bytecode_present": true,
+  "bytecode_sha256": "1a689ebc02572e042f1eedfbc325ce2585e21a00d56cc0e29d2b779acaaae602",
+  "chain_id": 84532,
+  "contract_address": "0x1Ef45ceBD38765bc37933eBd9DDC150577dBaa6a",
+  "deployer_address": "0x3697940a64ef8283f0eDF7E113ab91733a196A56",
+  "deployer_nonce": 1,
+  "deployment": "CONFIRMED",
+  "next_action": "STEP_05_FINAL_REVIEW",
+  "project": "KUZCOIN",
+  "schema_version": 1,
+  "source_commit": "f5b4008db997f2c3af4bf2d315aa5392828002ff",
+  "step": "STEP-05",
+  "step_id": "KUZCOIN-05-DEPLOYMENT-001",
+  "step_status": "PASS",
+  "transaction_hash": "0x49806f3e2d257fa86543850097697805b9ccbb2b0868efaa890acbff6912b29a",
+  "transaction_status": "SUCCESS",
+  "treasury_address": "0x28d79036b84375CaAd107A1554BAc28d0Cd7e085"
+}
