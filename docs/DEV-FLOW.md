@@ -1,12 +1,14 @@
 # KUZCOIN development log
 
-This first release covers STEP-01, local Foundry validation. Each step has one GitHub discussion in **Development Log**. START opens the thread. FINAL adds one evidence-based comment to that thread. No posts are sent to LinkedIn, YouTube or other repositories. No private keys, deployments or on-chain transactions are involved.
+The START/FINAL Discussion workflow currently covers STEP-01 local Foundry validation. STEP-01 uses one GitHub discussion in **Development Log**: START opens the thread and FINAL adds one evidence-based comment. No posts are sent to LinkedIn, YouTube or other repositories. No private keys, deployments or on-chain transactions are involved.
+
+STEP-01 START and FINAL are published with matching receipts. A separate [STEP-02 network producer](STEP-02-GOGIT.md) publishes a sanitized Base Sepolia chain-ID report. STEP-02 does not yet have a START/FINAL Discussion workflow, and its network report does not certify wallets or funding.
 
 ## Read results
 
 In chat, **GOGIT** means to read and analyse [latest.json](../reports/assistant-results/latest.json), check its matching [history entry](../reports/assistant-results/history) and inspect the relevant Git and CI state. It grants no write permission. KUZ Result is an optional capture utility and is not required.
 
-The [operator preflight](../reports/assistant-results/history/KUZCOIN-01-FHC2-PREFLIGHT-001.json) records a bounded search and executable availability in the current shell. Zero means the check did not find the item in scope. It cannot establish that the tool is absent elsewhere. The CI results are from a different machine and cannot close this step.
+The [historical operator preflight](../reports/assistant-results/history/KUZCOIN-01-FHC2-PREFLIGHT-001.json) records a bounded search and executable availability in its original shell. Zero means the check did not find the item in scope. It cannot establish that the tool is absent elsewhere. Subsequent [FHC2 build](../reports/assistant-results/history/KUZCOIN-01-FHC2-BUILD-001.json) and [network](../reports/assistant-results/history/KUZCOIN-02-FHC2-NETWORK-001.json) reports passed. CI results are from a different machine.
 
 ## Setup
 
@@ -30,6 +32,8 @@ Run one command at a time. Each preview below is independent. Add `--publish` to
 | FINAL-DEV-FLOW | `python3 -B tools/dev_flow.py FINAL-DEV-FLOW` | Verify the START, receipt and matching PASS report, then preview the closing comment |
 
 The producer only publishes fixed numeric results, controlled identifiers and source hashes. A failed command stops the run and leaves the previous report in place. Check the source commit before using any earlier result. GOGIT itself rejects `--publish`.
+
+For STEP-02, `python3 -B tools/gogit_network.py` previews the read-only RPC check. `--publish` requires explicit authorization and writes the controlled network report to latest and immutable history. The `GOGIT` reader selects the validator for the step identified by latest. It never publishes and does not infer a wallet, funding or deployment status from a network PASS.
 
 Before each Git write the tool verifies a timestamped Git bundle and its SHA-256 under the local Git directory. It checks staged paths and content, commits only the intended files, performs a normal push and checks synchronization. A branch rule that disallows direct pushes will block publication. Never force a push.
 

@@ -1,10 +1,10 @@
 # KUZCOIN - Roadmap
 
-| Phase | Objective | Required verification | Initial status |
+| Phase | Objective | Required verification | Status at December 16, 2026 |
 | --- | --- | --- | --- |
-| 0 | Repository, README, contract, documentation | Files visible on GitHub | Published; review ongoing |
-| 1 | FHC2 development environment | forge --version, forge build, forge test -vv | Not started |
-| 2 | Wallets and test ETH | Public addresses, chain ID 84532, balances | Not started |
+| 0 | Repository, README, contract, documentation | Files visible on GitHub | Published |
+| 1 | FHC2 development environment | Local build and seven contract tests in the [GOGIT report](../reports/assistant-results/history/KUZCOIN-01-FHC2-BUILD-001.json) | Complete |
+| 2 | Network, wallets and test ETH | [RPC chain ID 84532](../reports/assistant-results/history/KUZCOIN-02-FHC2-NETWORK-001.json), separate public addresses, secure wallet backups and balances | Network PASS; wallets and funding pending |
 | 3 | Deployment simulation | Forge trace without broadcast, reviewed parameters | Not started |
 | 4 | Base Sepolia deployment | Contract address and transaction hash | Not started |
 | 5 | On-chain contract verification | name, symbol, decimals, totalSupply, treasury balance | Not started |
@@ -14,9 +14,11 @@
 
 ## Validation gates
 
-**Phase 1 to 2** --> A successful build and tests, demonstrated by actual terminal output.
+**Phase 1 to 2** --> The local build and tests are verified by the published GOGIT report and its matching history.
 
 **Phase 2 to 3** --> The RPC identifies as Base Sepolia (chain ID 84532); separate wallets and test ETH have been prepared and securely backed up.
+
+Base Sepolia itself requires no website account. Wallet keys are controlled by the operator. A third-party faucet may have separate access rules. The network-only STEP-02 report does not satisfy the wallet or funding gate.
 
 **Phase 3 to 4** --> A successful simulation, verified treasury address, understood transaction fees, and explicit deployment approval.
 
