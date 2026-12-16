@@ -1,0 +1,10 @@
+{
+  "command": "START-DEV-FLOW",
+  "github_url": "https://github.com/Kusanagi8200/KUZCOIN/discussions/2",
+  "published_at_utc": "2026-12-16T11:17:10Z",
+  "request_sha256": "ceafed6bd9b8aa85334e75ac12906c430c4b680260e0a7407c0a32e7ca677aa8",
+  "schema_version": 1,
+  "source_commit": "65082df64f5c59bd859fc8ae5b61a4dace1341d0",
+  "status": "PUBLISHED",
+  "step": "STEP-01"
+}
