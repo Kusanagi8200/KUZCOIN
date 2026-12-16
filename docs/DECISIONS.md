@@ -27,6 +27,13 @@ This project was scoped during the discussion on **November 23, 2026** about cre
 
 These are minimal-prototype implementation choices, not evidence that a deployment or successful build has occurred.
 
+## Development workflow decisions - December 16, 2026
+
+- Use GOGIT to read published evidence without requiring raw terminal output.
+- Preserve historical STEP-01 and STEP-02 publication flows and receipts.
+- Use the generic DEV-FLOW engine for new operational steps, with explicit publication authorization and step-specific FINAL validators.
+- STEP-03 covers wallets and test ETH, not deployment. Automatic lifecycle triggers and the wallet validator remain pending.
+
 ## Decisions still pending
 
 - Free allocation size, recipient limits, and duplicate-request prevention.

@@ -4,13 +4,17 @@
 | --- | --- | --- | --- |
 | 0 | Repository, README, contract, documentation | Files visible on GitHub | Published |
 | 1 | FHC2 development environment | Local build and seven contract tests in the [GOGIT report](../reports/assistant-results/history/KUZCOIN-01-FHC2-BUILD-001.json) | Complete |
-| 2 | Network, wallets and test ETH | [RPC chain ID 84532](../reports/assistant-results/history/KUZCOIN-02-FHC2-NETWORK-001.json), separate public addresses, secure wallet backups and balances | Network PASS; wallets and funding pending |
+| 2 | Network, wallets and test ETH | [RPC chain ID 84532](../reports/assistant-results/history/KUZCOIN-02-FHC2-NETWORK-001.json), separate public addresses, secure wallet backups and balances | STEP-02 network PASS and FINAL recorded; STEP-03 START recorded; wallets and funding pending |
 | 3 | Deployment simulation | Forge trace without broadcast, reviewed parameters | Not started |
 | 4 | Base Sepolia deployment | Contract address and transaction hash | Not started |
 | 5 | On-chain contract verification | name, symbol, decimals, totalSupply, treasury balance | Not started |
 | 6 | Two-wallet transfer test | Transfer and return transfer verified on explorer | Not started |
 | 7 | Free manual distribution | Allocation log and transfer hashes | Not started |
 | 8 | KUZAI.ORG integration assessment | Specifications, API design, security review, approval | Optional |
+
+## Operational steps and project phases
+
+STEP-01 covers phase 1. STEP-02 covers the network portion of phase 2. STEP-03 covers the remaining wallet and funding portion of phase 2. Operational step identifiers are not phase numbers. The generic DEV-FLOW engine is merged; STEP-03 FINAL remains blocked until its acceptance validator and evidence are available. See [DEV-FLOW](DEV-FLOW.md).
 
 ## Validation gates
 

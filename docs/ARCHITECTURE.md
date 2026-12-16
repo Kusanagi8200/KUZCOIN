@@ -42,6 +42,10 @@
 
 **KUZAI.ORG VPS** --> Possible future home for a request interface or API. No VPS service needs to be installed in the initial milestone.
 
+## Development control plane
+
+GitHub stores source, CI results, sanitized GOGIT evidence and DEV-FLOW requests and receipts. FHC2 performs local acceptance checks and authorized Discussion publication through GitHub CLI. The generic engine is integrated but automatic lifecycle triggering and STEP-03 FINAL validation are pending. GitHub Actions performs separate Solidity and offline publication tests. No signing keys are required in GitHub or on the VPS.
+
 ## Minimal token lifecycle
 
 1. Build, test, and simulate the deployment script on FHC2.

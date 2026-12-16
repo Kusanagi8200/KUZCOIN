@@ -16,6 +16,10 @@ For an explicitly authorized report publication:
 python3 -B tools/gogit_network.py --publish
 ```
 
-The publisher first runs the local publication tests. It creates a timestamped Git bundle with a verified SHA-256, then commits the sanitized report to `reports/assistant-results/latest.json` and one immutable history entry. It pushes normally to `main` and verifies synchronization. This publishes only the network check, not wallet readiness or STEP-02 completion. It does not create wallets, request test ETH, deploy a contract, or post to Discussions.
+The publisher first runs the local publication tests. It creates a timestamped Git bundle with a verified SHA-256, then commits the sanitized report to `reports/assistant-results/latest.json` and one immutable history entry. It pushes normally to `main` and verifies synchronization. This publishes only the network check, not wallet readiness or a FINAL Discussion receipt. It does not create wallets, request test ETH, deploy a contract, or post to Discussions.
 
 After publication, `python3 -B tools/dev_flow.py GOGIT` reads the new report and verifies its history and source. Keep wallet creation, funding, and any on-chain transaction as separate, explicit steps. No raw terminal output or private material belongs in Git.
+
+## Current status
+
+The network checkpoint is complete and its FINAL [receipt](../automation/dev-flow/receipts/STEP-02-final.json) records Discussion #7. Wallets and funding are now tracked under STEP-03. See [DEV-FLOW](DEV-FLOW.md).
