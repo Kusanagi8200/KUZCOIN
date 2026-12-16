@@ -9,3 +9,7 @@ A pending publication journal in the Git directory blocks new publication attemp
 A recovered request without a corresponding Discussion is ambiguous. Do not retry publication blindly. Review the remote Discussion and request before proceeding.
 
 Live acceptance requires a reviewed non-sensitive test report, successful CI, verified merge lineage, clean synchronized main and a verified recovery exercise. Offline CI is not evidence of live acceptance.
+
+## Mandatory GOGIT reporting
+
+Every operational step requiring assistant review must publish a sanitized, schema-validated report with step_id, step_status and next_action, including applicable backup, test and Git synchronization results. Preserve immutable history and update reports/assistant-results/latest.json through the verified publication transport. Never include credentials, private paths or raw terminal output. GOGIT is a read-only review command, not authorization for further mutations. If publication fails, stop and report the failure locally; do not recursively attempt publication or claim a verified result. During transport bootstrap or recovery, local feedback is permitted when the reporting channel is unavailable.
