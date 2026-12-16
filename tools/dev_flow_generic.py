@@ -202,7 +202,7 @@ def final_evidence(step):
     )
     return body, {"report": str(rel), "report_sha256": k.sha(raw)}
 
-def process(step, command, publish=False):
+def process(step, command, publish=False, resume=False):
     validate_step(step)
     head = k.ready()
     title, start_body = opening(step)
@@ -240,7 +240,12 @@ def process(step, command, publish=False):
         print("PUBLICATION=ALREADY_VERIFIED")
         return
 
-    k.check(pending == bool(item), "Uncertain publication; stop")
+    k.check(not resume or pending, "Resume requires a committed request")
+    k.check(not item or pending, "Discussion without request; stop")
+    k.check(not pending or item or resume, "Uncertain publication; explicit resume required")
+    if pending:
+        k.check(k.git("rev-list", "--count", "HEAD", "--", str(req)) == "1",
+                "Request changed")
     if not publish:
         print(body)
         print("PUBLICATION=DRY_RUN")
@@ -249,6 +254,9 @@ def process(step, command, publish=False):
     if not pending:
         head = k.publish_files(
             head, {req: data}, f"dev-flow: request {step} {command}")
+    if not item:
+        k.check(k.ready() == head, "Base changed before publication")
+        k.check(lookup() is None, "Discussion appeared; inspect before retry")
         remote = d.send(command, repo_id, cat_id, thread, title, body)
         item = lookup()
         k.check(item and all(item[key] == remote[key]
@@ -291,14 +299,18 @@ def main():
     parser.add_argument("command", choices=[d.START, d.FINAL, "ADVANCE"])
     parser.add_argument("--step", required=True)
     parser.add_argument("--publish", action="store_true")
+    parser.add_argument("--resume", action="store_true",
+                        help="Explicitly resume a reviewed committed request")
     args = parser.parse_args()
+    if args.resume and args.command != d.START:
+        parser.error("--resume is restricted to START")
     with k.lock():
         if args.publish:
             k.test_flow()
         if args.command == "ADVANCE" or (args.command == d.FINAL and args.step in TRANSITIONS):
             transition(args.step, args.publish)
         else:
-            process(args.step, args.command, args.publish)
+            process(args.step, args.command, args.publish, resume=args.resume)
 
 if __name__ == "__main__":
     k.execute(main)
