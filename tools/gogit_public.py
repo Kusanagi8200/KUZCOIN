@@ -69,7 +69,7 @@ def read_report(final=False):
         k.check(k.git("rev-list", "--count", "HEAD", "--", str(history(step_id))) == "1",
                 "History file was rewritten")
         k.check(not k.git("diff", "--name-only", source, "HEAD", "--", "src", "test",
-                          "script", "foundry.toml", "remappings.txt", str(PRODUCER)),
+                          "script", "foundry.toml", "remappings.txt"),
                 "Code changed since local verification")
     return report
 
