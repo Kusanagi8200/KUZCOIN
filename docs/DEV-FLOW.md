@@ -1,8 +1,8 @@
 # KUZCOIN development log
 
-The START/FINAL Discussion workflow covers STEP-01 local Foundry validation and the bounded STEP-02 Base Sepolia network checkpoint. Each uses one GitHub discussion in **Development Log**: START opens the thread and FINAL adds one evidence-based comment. No posts are sent to LinkedIn, YouTube or other repositories. No private keys, deployments or on-chain transactions are involved.
+The START/FINAL Discussion workflow covers STEP-01 local Foundry validation. START opens that thread and FINAL adds one evidence-based comment. The completed STEP-02 Base Sepolia network checkpoint uses a single FINAL Discussion post in **Development Log**, with no retrospective START. No posts are sent to LinkedIn, YouTube or other repositories. No private keys, deployments or on-chain transactions are involved.
 
-STEP-01 START and FINAL are published with matching receipts. A separate [STEP-02 network producer](STEP-02-GOGIT.md) has published a sanitized Base Sepolia chain-ID report. The STEP-02 Discussion draft explicitly states that its START is a retrospective audit entry because the check finished before the thread opened. Its FINAL closes only the read-only network checkpoint; wallets and funding remain pending. A STEP-02 Discussion post must not be reported as published until its remote post and matching receipt are verified.
+STEP-01 START and FINAL are published with matching receipts. A separate [STEP-02 network producer](STEP-02-GOGIT.md) has published a sanitized Base Sepolia chain-ID report. The STEP-02 FINAL opens one Discussion containing the checked report link; it closes only the read-only network checkpoint. Wallets and funding remain pending. The STEP-02 Discussion must not be reported as published until the remote post and matching receipt are verified.
 
 ## Read results
 
@@ -31,7 +31,7 @@ Run one command at a time. Each preview below is independent. Add `--publish` to
 | Produce evidence on FHC2 | `python3 -B tools/gogit_public.py` | Check Forge, Cast and formatting, compile and run the seven expected tests |
 | FINAL-DEV-FLOW | `python3 -B tools/dev_flow.py FINAL-DEV-FLOW` | Verify the START, receipt and matching PASS report, then preview the closing comment |
 
-For the already completed network checkpoint, review [the STEP-02 opening](discussions/steps/STEP-02-start.md), then run `python3 -B tools/dev_flow_network.py START-DEV-FLOW` and `python3 -B tools/dev_flow_network.py FINAL-DEV-FLOW` one at a time. Each preview is read-only. Add `--publish` only to an authorized command. The new flow reserves one request, verifies one post in the same Development Log thread, and records a matching receipt. A retry verifies or reconciles the existing post instead of sending a duplicate. The FINAL links the exact GOGIT network report and explicitly leaves wallet preparation, test ETH, simulation and deployment pending.
+For the already completed network checkpoint, run `python3 -B tools/dev_flow_network.py FINAL-DEV-FLOW` to preview the single FINAL Discussion post. Add `--publish` only when authorized. The flow reserves one request, verifies one post in Development Log, and records a matching receipt. A retry verifies or reconciles the existing post instead of sending a duplicate. The FINAL links the exact GOGIT network report and explicitly leaves wallet preparation, test ETH, simulation and deployment pending.
 
 The producer only publishes fixed numeric results, controlled identifiers and source hashes. A failed command stops the run and leaves the previous report in place. Check the source commit before using any earlier result. GOGIT itself rejects `--publish`.
 
