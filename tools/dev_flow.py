@@ -207,7 +207,11 @@ def main():
             k.check(not args.publish, "GOGIT is read-only")
             k.ready()
             step = json.loads(k.committed(k.LATEST)).get("step")
-            if step == "STEP-06":
+            if step == "STEP-07":
+                import gogit_step07 as status
+                report = status.read_report()
+                k.check(k.encode(report) == k.committed(k.LATEST), "Latest differs")
+            elif step == "STEP-06":
                 import gogit_contract as contract
                 report = contract.read_report()
                 k.check(k.encode(report) == k.committed(k.LATEST), "Latest differs")
