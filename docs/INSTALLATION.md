@@ -2,6 +2,8 @@
 
 This guide intentionally separates local and reversible operations from blockchain transactions. **Installing the project never deploys a contract.**
 
+**Verified on December 16, 2026:** the STEP-01 FHC2 build and seven contract tests passed. The STEP-02 FHC2 RPC check returned Base Sepolia chain ID 84532. See the [build](../reports/assistant-results/history/KUZCOIN-01-FHC2-BUILD-001.json) and [network](../reports/assistant-results/history/KUZCOIN-02-FHC2-NETWORK-001.json) GOGIT reports. Wallet preparation and deployment are pending.
+
 ## Step 1 - Check the Linux environment
 
 Intended machine --> **FHC2**. Do not perform this initial setup on the VPS.
@@ -22,6 +24,8 @@ bash /tmp/foundryup-install.sh
 ~~~
 
 Reload the shell environment as directed by the installer, then run **foundryup**. Verify that **forge --version** and **cast --version** return installed versions. Foundry usually installs its binaries for the current user.
+
+On FHC2, one shell reported `Cast unavailable in this shell` even though the earlier local Foundry checks had passed. A bounded search found an executable Cast and the network check passed when its containing directory was added to that shell's `PATH`. The executable path and any persistent shell configuration have not been recorded as verified. Check the actual binary location and `PATH` in each relevant session; do not assume the tool is uninstalled or that the `PATH` change persists.
 
 ## Step 2 - Clone the repository
 
@@ -59,9 +63,13 @@ cast chain-id --rpc-url https://sepolia.base.org
 
 Expected result --> **84532**. Stop if a different chain ID is returned. The public RPC may enforce rate limits.
 
+For the verified FHC2 workflow, use [STEP-02 GOGIT](STEP-02-GOGIT.md): its producer publishes only controlled metrics after explicit authorization, a backup and Git checks. The published network report does not mean that wallets or test ETH are ready.
+
 ## Step 6 - Prepare two test wallets
 
 Prepare separate public addresses for the **deployer** and **treasury** wallets. Both must be dedicated to the test network. To import a wallet into a Foundry encrypted keystore, the following command prompts for the private key interactively and requests an encryption password without putting the private key on the command line.
+
+No website account is required to use Base Sepolia or its public RPC. A wallet is controlled by its private key; a faucet provider may separately require sign-in or impose eligibility checks to supply test ETH. Give a faucet only a public address, never a private key or recovery phrase. Wallet creation or import requires separate authorization in this project. The import commands below assume a dedicated test key already exists; they do not generate a new wallet.
 
 ~~~bash
 cast wallet import kuzcoin-deployer --interactive
