@@ -2,7 +2,7 @@
 
 This guide intentionally separates local and reversible operations from blockchain transactions. **Installing the project never deploys a contract.**
 
-**Verified on December 16, 2026:** the STEP-01 FHC2 build and seven contract tests passed. The STEP-02 FHC2 RPC check returned Base Sepolia chain ID 84532. See the [build](../reports/assistant-results/history/KUZCOIN-01-FHC2-BUILD-001.json) and [network](../reports/assistant-results/history/KUZCOIN-02-FHC2-NETWORK-001.json) GOGIT reports. Wallet preparation and deployment are pending.
+**Verified on December 16, 2026:** the STEP-01 FHC2 build and seven contract tests passed. The STEP-02 FHC2 RPC check returned Base Sepolia chain ID 84532. See the [build](../reports/assistant-results/history/KUZCOIN-01-FHC2-BUILD-001.json) and [network](../reports/assistant-results/history/KUZCOIN-02-FHC2-NETWORK-001.json) GOGIT reports. Wallet preparation and deployment are pending. STEP-03 START is recorded in GitHub Discussions; see [DEV-FLOW](DEV-FLOW.md) for the generic engine and current publication gates.
 
 ## Step 1 - Check the Linux environment
 
