@@ -28,7 +28,7 @@ class GenericFlowTests(unittest.TestCase):
 
     def test_unregistered_final(self):
         with self.assertRaises(ValueError):
-            g.final_evidence("STEP-04")
+            g.final_evidence("STEP-05")
 
     def test_step03_registered(self):
         self.assertIs(g.VALIDATORS["STEP-03"], g.wallet_final)
@@ -68,7 +68,15 @@ class GenericFlowTests(unittest.TestCase):
 
     def test_unknown_transition(self):
         with self.assertRaises(ValueError):
-            g.transition("STEP-04", True)
+            g.transition("STEP-05", True)
+
+    def test_step04_simulation_evidence(self):
+        report, rel = g.simulation_final()
+        self.assertFalse(report["broadcast"])
+        self.assertEqual(rel.name, "step04-simulation-001.json")
+
+    def test_step04_transition_registered(self):
+        self.assertEqual(g.TRANSITIONS["STEP-04"], "STEP-05")
 
     def test_request_deterministic(self):
         first = g.request("STEP-03", g.d.START, "body")
