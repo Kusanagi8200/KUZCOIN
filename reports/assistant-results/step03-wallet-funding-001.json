@@ -1,0 +1,17 @@
+{
+  "balances_wei": {
+    "deployer": 100000000000000,
+    "treasury": 0
+  },
+  "chain_id": 84532,
+  "deployer_funded": true,
+  "deployment": "NOT_PERFORMED",
+  "deployment_cost_validation": "PENDING",
+  "next_action": "STEP_03_FINAL_REVIEW",
+  "project": "KUZCOIN",
+  "schema_version": 1,
+  "source_commit": "b60f1fbd11a8610ccaab2a8257d7c1a13b8c0f8f",
+  "step": "STEP-03",
+  "step_id": "KUZCOIN-03-WALLET-FUNDING-001",
+  "step_status": "PASS"
+}
