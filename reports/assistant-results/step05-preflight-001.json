@@ -1,0 +1,19 @@
+{
+  "broadcast": false,
+  "chain_id": 84532,
+  "contract_tests": "PASS",
+  "deployer_balance_wei": 100000000000000,
+  "deployment": "NOT_PERFORMED",
+  "estimated_cost_wei": 7558883255000,
+  "funding_sufficient": true,
+  "next_action": "REVIEW_DEPLOYMENT_AUTHORIZATION",
+  "project": "KUZCOIN",
+  "required_balance_wei": 15117766510000,
+  "schema_version": 1,
+  "simulation": "PASS",
+  "source_commit": "5d54892975b0283da6b2c8fca3cbe2fc13c4c542",
+  "source_integrity": "PASS",
+  "step": "STEP-05",
+  "step_id": "KUZCOIN-05-PREFLIGHT-001",
+  "step_status": "PASS"
+}
