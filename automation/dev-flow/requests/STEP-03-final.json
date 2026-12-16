@@ -1,0 +1,8 @@
+{
+  "body_sha256": "0541f6856a045c45d5a0665f02c2393ff8ae6ffb020401191db780cf0547717c",
+  "command": "FINAL-DEV-FLOW",
+  "report": "reports/assistant-results/step03-cost-estimate-001.json",
+  "report_sha256": "1e5f2235ff7262b10b31531ddf777123e17429e486895a8fd03aa2c8ba5e9c99",
+  "schema_version": 1,
+  "step": "STEP-03"
+}
