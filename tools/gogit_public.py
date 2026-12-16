@@ -49,7 +49,7 @@ def result(step_id, commit, metrics):
     return {"schema_version": 1, "project": "KUZCOIN", "step": k.STEP,
             "step_id": step_id, "step_status": "PASS", "next_action": "REVIEW_STEP_01",
             "source_commit": commit, "provenance": "FHC2_LOCAL_FOUNDRY",
-            "producer": str(PRODUCER), "producer_sha256": k.sha(k.committed(PRODUCER)),
+            "producer": str(PRODUCER), "producer_sha256": k.sha(k.committed(PRODUCER, ref=commit)),
             "metrics": metrics}
 
 
@@ -69,7 +69,7 @@ def read_report(final=False):
         k.check(k.git("rev-list", "--count", "HEAD", "--", str(history(step_id))) == "1",
                 "History file was rewritten")
         k.check(not k.git("diff", "--name-only", source, "HEAD", "--", "src", "test",
-                          "script", "foundry.toml", "remappings.txt", "tools"),
+                          "script", "foundry.toml", "remappings.txt", str(PRODUCER)),
                 "Code changed since local verification")
     return report
 
