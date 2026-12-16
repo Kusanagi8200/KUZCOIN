@@ -1,27 +1,64 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>KUZCOIN / WALLET MANAGER</title>
 <style>
-@font-face {
-    font-family: Anta;
-    src: url('assets/fonts/Anta-Regular.ttf') format('truetype');
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-}
-
-/* Design tokens adapted from KUZAI.ORG-VS2 public/assets/css/style.css, blob 0d5ed974a0a91b7653a5a233d7889a8c29058972. No remote resources. */
-:root{--bg-main:#000;--text-main:#fff;--text-soft:#d8d8d8;--text-dim:#a0a0a0;--border-soft:rgba(255,255,255,.16);--border-strong:rgba(160,160,160,.56);--transition-fast:180ms ease;--transition-med:240ms ease}
-*{box-sizing:border-box}body{margin:0;background:var(--bg-main);color:var(--text-main);font:16px Anta,"Arial Narrow",Arial,sans-serif;letter-spacing:.02em}a,button,select{font:inherit;color:inherit}a{text-decoration:none}button,select,.button{background:#000;border:1px solid var(--border-strong);padding:12px 18px;cursor:pointer;transition:background var(--transition-fast),color var(--transition-fast);display:inline-block}button:hover,.button:hover,summary:hover{background:#fff;color:#000}button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible{outline:2px solid white;outline-offset:4px}button:disabled{opacity:.5;cursor:wait}.site-shell{width:85vw;max-width:1760px;margin:auto;padding:24px 0 40px}.site-header,.panel,.site-footer{border:3px solid var(--border-strong);border-radius:26px;padding:22px;margin-bottom:24px}.site-header{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:118px}.brand{letter-spacing:.15em;font-size:.85rem}.header-title{text-align:center}.header-title h1{font-size:clamp(1.4rem,3vw,3rem);margin:0}.meta,.muted{color:var(--text-dim);font-size:.85rem;letter-spacing:.12em}.nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}.nav a{padding:12px 16px;border-bottom:1px solid var(--border-strong);transition:background var(--transition-fast),color var(--transition-fast)}.nav a:hover{background:white;color:black}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.panel{min-width:0;transition:border-color var(--transition-med)}.panel:hover{border-color:#fff}.panel h2{margin:0 0 20px;font-size:clamp(1.25rem,2vw,2rem);letter-spacing:.12em}.amount{font-size:clamp(1.4rem,3vw,3rem);overflow-wrap:anywhere;display:block;margin:8px 0 20px}.address{overflow-wrap:anywhere;font-family:monospace;color:var(--text-soft)}.actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}.site-footer{text-align:center;font-size:.85rem;letter-spacing:.1em;margin-bottom:0}.site-footer a:hover{text-decoration:underline}summary{cursor:pointer;padding:12px;transition:background var(--transition-fast),color var(--transition-fast)}details{border-bottom:1px solid var(--border-soft);padding-bottom:10px}section{scroll-margin-top:16px}#status{overflow-wrap:anywhere} @media(max-width:980px){.site-shell{width:92vw}.grid{grid-template-columns:1fr}}@media(max-width:600px){.site-header{flex-direction:column;align-items:stretch}.panel,.site-header,.site-footer{padding:16px;border-radius:20px}.nav a{flex:1 1 40%}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@font-face{font-family:Anta;src:url('assets/fonts/Anta-Regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+/* KUZAI.ORG-VS2 style.css blob 0d5ed974a0a91b7653a5a233d7889a8c29058972: steps 58, 82, 87, 102, 103, 146. Local assets only. */
+:root{--bg-main:#000;--text-main:#fff;--text-soft:#d8d8d8;--text-dim:#8f8f8f;--border-soft:rgba(255,255,255,.16);--border-strong:rgba(255,255,255,.34);--transition-fast:180ms ease}
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#fff;font-family:Anta,"Arial Narrow",Arial,sans-serif;letter-spacing:.02em}
+a,button,select{font:inherit;color:inherit}a{text-decoration:none}
+.site-shell{width:90vw;max-width:1760px;margin:auto;padding:24px 0 40px}
+.site-header{display:grid;grid-template-columns:132px minmax(0,1fr) 132px;align-items:center;height:118px;padding:14px 22px;border-block:1px solid #fff;margin-bottom:28px}
+.brand img{width:112px;height:auto;display:block}
+.header-title{text-align:center}.header-title h1{margin:0;font-size:clamp(2.05rem,3.05vw,3.65rem);line-height:1;letter-spacing:-.035em;font-weight:400}
+.header-title .meta{margin:6px 0 0;color:#fff;font-size:clamp(.58rem,.76vw,.86rem);letter-spacing:.18em}
+.network-banner{margin:38px 0;background:#fff;color:#000;text-align:center;padding:4px 12px;font-size:clamp(1rem,1.65vw,2rem);text-transform:uppercase;transition:background 300ms ease,color 260ms ease}
+.network-banner:hover{background:#000;color:#fff}
+.meta,.muted{color:var(--text-dim);font-size:.9rem;letter-spacing:.08em}
+button,select,.button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 18px;border:1px solid var(--border-soft);background:transparent;cursor:pointer;letter-spacing:.1em;transition:background var(--transition-fast),color var(--transition-fast),border-color var(--transition-fast)}
+button:hover,.button:hover{background:#fff;color:#000;border-color:#fff}
+select option{background:#000;color:#fff}
+button:disabled{opacity:.5;cursor:wait}button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.panel{min-width:0;padding:16px 0 24px;border-bottom:1px solid var(--border-soft)}
+.panel h2{margin:0 0 12px;font-size:clamp(1.33rem,2.31vw,2.8rem);font-weight:400;letter-spacing:-.05em}
+.panel p{line-height:1.5;overflow-wrap:anywhere}
+.amount{display:block;font-size:clamp(1.5rem,2.7vw,3.2rem);font-weight:400;overflow-wrap:anywhere;margin:6px 0 16px}
+.address{color:var(--text-soft);overflow-wrap:anywhere;font-size:1rem}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+.grid .panel{border-bottom:0}
+.wallet-menu{margin-top:42px}
+.wallet-menu>details{border-bottom:1px solid var(--border-soft)}
+summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:68px;font-size:clamp(1.33rem,2.31vw,2.8rem);letter-spacing:-.05em;position:relative;isolation:isolate;overflow:hidden;transition:color 260ms ease,letter-spacing 300ms ease}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";position:absolute;inset:0;background:#fff;z-index:-1;transform:scaleX(0);transform-origin:center;transition:transform 340ms ease}
+summary::after{content:"+";padding-right:12px;font-size:.9em}
+details[open]>summary::after{content:"-"}
+summary:hover,summary:focus-visible{color:#000;letter-spacing:-.035em}
+summary:hover::before,summary:focus-visible::before{transform:scaleX(1)}
+.wallet-menu .panel{border-bottom:0;padding:12px 18px 24px}
+.wallet-menu .panel>details>summary{font-size:1rem;min-height:42px}
+.site-footer{margin:48px 0 12px;text-align:center}
+.site-footer__inner{position:relative;isolation:isolate;overflow:hidden;background:#fff;color:#000;border-block:1px solid var(--border-soft);transition:color 260ms ease}
+.site-footer__inner::before{content:"";position:absolute;inset:0;z-index:-1;background:#000;transform:scaleX(0);transition:transform 340ms ease}
+.site-footer__inner:hover{color:#fff;border-color:#fff}
+.site-footer__inner:hover::before{transform:scaleX(1)}
+.site-footer__text{margin:0;padding:3px 24px;font-weight:700;font-size:clamp(1rem,1.22vw,1.34rem);line-height:1.2;letter-spacing:.12em}
+.footer-links{font-size:.85rem;margin:12px 0}.footer-links a:hover{text-decoration:underline}
+#copy-status{min-height:1.4em;color:var(--text-soft)}
+@media(max-width:980px){.site-header{grid-template-columns:108px minmax(0,1fr) 108px}.brand img{width:88px}.header-title h1{font-size:clamp(1.65rem,3.8vw,3rem)}.grid{grid-template-columns:1fr;gap:0}}
+@media(max-width:600px){.site-shell{width:92vw;padding-top:18px}.site-header{grid-template-columns:68px minmax(0,1fr);height:auto;min-height:100px;padding:14px 0;gap:14px}.brand img{width:68px}.header-title{text-align:left}.header-title h1{font-size:clamp(1.35rem,5vw,2.2rem)}summary{min-height:50px;font-size:clamp(1rem,4.2vw,1.4rem)}.wallet-menu .panel{padding-inline:0}.site-footer__text{font-size:.78rem;padding:3px 10px}.site-footer{margin-top:30px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 </style></head><body><div class="site-shell">
-<header class="site-header"><div class="brand"><img src="assets/img/kuz_network_logo_transparent.png" alt="THE KUZ NETWORK" width="112" height="86" style="object-fit:contain;display:block"></div><div class="header-title"><h1>KUZCOIN / WALLET MANAGER</h1><p class="meta">A KUZ NETWORK SOLUTION / V2</p></div><button id="menu-toggle" aria-expanded="true" aria-controls="navigation">MENU</button></header>
-<nav class="nav" id="navigation" aria-label="Main navigation"><a href="#dashboard">DASHBOARD</a><a href="#wallets">WALLETS</a><a href="#transactions">TRANSACTIONS</a><a href="#contract">SMART CONTRACT</a><a href="#monitoring">MONITORING</a><a href="#settings">SETTINGS</a></nav>
-<main><section class="panel" id="dashboard"><p class="meta">BASE SEPOLIA / TESTNET / CHAIN ID 84532</p><h2>TOTAL SUPPLY</h2><strong class="amount" id="supply">Unavailable</strong><p id="status" role="status">Loading...</p><button id="refresh">REFRESH BALANCES</button></section>
-<section class="grid" id="wallets" aria-label="Wallet balances"></section>
-<section class="panel" id="transactions"><h2>TRANSACTIONS</h2><p>Read-only transaction history on BaseScan.</p><div class="actions" id="history"></div><details><summary>TRANSFERS / +</summary><p>Signing and transfers are disabled in this release.</p></details></section>
-<section class="panel" id="contract"><h2>SMART CONTRACT</h2><p>KUZAI Coin / KUZ / 18 decimals</p><p class="address" id="contract-address">Unavailable</p><div class="actions" id="contract-actions"></div></section>
-<section class="panel" id="monitoring"><h2>MONITORING</h2><p id="block">Snapshot block: unavailable</p><p id="updated">Last successful refresh: unavailable</p><p id="rpc">RPC: pending</p></section>
-<section class="panel" id="settings"><h2>SETTINGS</h2><label for="interval">AUTO REFRESH </label><select id="interval"><option value="0">OFF</option><option value="30">30 seconds</option><option value="60">60 seconds</option><option value="120">120 seconds</option></select><p class="muted">Balances retain full decimal precision. Display removes trailing zeroes.</p><p id="copy-status" role="status"></p></section></main>
-<footer class="site-footer"><p>THE KUZ NETWORK - @2026 / BUILD LOCAL / KEEP CONTROL / OWN THE STACK</p><p><a href="https://kuzai.org/" rel="noreferrer">KUZAI.ORG</a> / <a href="https://github.com/Kusanagi8200/KUZCOIN" rel="noreferrer">GITHUB / KUZCOIN</a></p></footer></div>
+<header class="site-header"><div class="brand"><img src="assets/img/kuz_network_logo_transparent.png" alt="THE KUZ NETWORK" width="112" height="86" style="object-fit:contain;display:block"></div><div class="header-title"><h1>KUZCOIN / WALLET MANAGER</h1><p class="meta">A KUZ NETWORK SOLUTION / V2.1</p></div><span aria-hidden="true"></span></header>
+<div class="network-banner">BASE SEPOLIA / TESTNET / CHAIN ID 84532 / READ-ONLY</div>
+<main><section class="panel" id="dashboard"><h2>TOTAL SUPPLY</h2><strong class="amount" id="supply">Unavailable</strong><p id="status" role="status">Loading...</p><button id="refresh">REFRESH BALANCES</button></section>
+<div class="wallet-menu"><details open><summary>WALLETS / BALANCES</summary><section class="grid" id="wallets" aria-label="Wallet balances"></section></details>
+<details><summary>TRANSACTIONS</summary><section class="panel" id="transactions"><p>Read-only transaction history on BaseScan.</p><div class="actions" id="history"></div><details><summary>TRANSFERS</summary><p>Signing and transfers are disabled in this release.</p></details></section></details>
+<details><summary>SMART CONTRACT</summary><section class="panel" id="contract"><p>KUZAI Coin / KUZ / 18 decimals</p><p class="address" id="contract-address">Unavailable</p><div class="actions" id="contract-actions"></div></section></details>
+<details><summary>MONITORING</summary><section class="panel" id="monitoring"><p id="block">Snapshot block: unavailable</p><p id="updated">Last successful refresh: unavailable</p><p id="rpc">RPC: pending</p></section></details>
+<details><summary>SETTINGS</summary><section class="panel" id="settings"><label for="interval">AUTO REFRESH </label><select id="interval"><option value="0">OFF</option><option value="30">30 seconds</option><option value="60">60 seconds</option><option value="120">120 seconds</option></select><p class="muted">Balances retain full decimal precision. Display removes trailing zeroes.</p></section></details></div><p id="copy-status" role="status"></p></main>
+<footer class="site-footer"><div class="site-footer__inner"><p class="site-footer__text">THE KUZ NETWORK - @2026 / BUILD LOCAL / KEEP CONTROL / OWN THE STACK</p></div><p class="footer-links"><a href="https://kuzai.org/" rel="noreferrer">KUZAI.ORG</a> / <a href="https://github.com/Kusanagi8200/KUZCOIN" rel="noreferrer">GITHUB / KUZCOIN</a></p></footer></div>
 <script>
 'use strict';
 const el=id=>document.getElementById(id);
@@ -32,12 +69,5 @@ function link(label,v){const a=node('a',label,'button');a.href='https://sepolia.
 function copy(label,v){const b=node('button',label);b.type='button';b.onclick=async()=>{try{await navigator.clipboard.writeText(v);el('copy-status').textContent='Copied: '+label}catch{el('copy-status').textContent='Clipboard unavailable'}};return b}
 let busy=false,timer;
 async function refresh(){if(busy)return;busy=true;el('refresh').disabled=true;el('status').textContent='Refreshing verified balances...';try{const r=await fetch('api.php',{cache:'no-store',signal:AbortSignal.timeout(90000)});if(!r.ok)throw Error();const d=await r.json();if(d.chain_id!==84532||!/^0x[0-9a-f]+$/i.test(d.block))throw Error();const cards=[],history=[];for(const role of ['deployer','treasury']){const w=d.wallets[role],a=address(w.address),card=node('article','','panel'),actions=node('div','','actions');card.append(node('h2',role.toUpperCase()),node('p',a,'address'),node('span','ETH / GAS','meta'),node('strong',format(w.eth)+' ETH','amount'),node('span','KUZ / TOKEN','meta'),node('strong',format(w.kuz)+' KUZ','amount'));actions.append(copy('COPY ADDRESS',a),copy('COPY ETH',w.eth),copy('COPY KUZ',w.kuz));card.append(actions);cards.push(card);history.push(link(role.toUpperCase()+' / BASESCAN',a))}const total=format(d.supply),contract=address(d.contract);el('wallets').replaceChildren(...cards);el('history').replaceChildren(...history);el('supply').textContent=total+' KUZ';el('contract-address').textContent=contract;el('contract-actions').replaceChildren(copy('COPY CONTRACT',contract),link('BASESCAN',contract));el('block').textContent='Snapshot block: '+BigInt(d.block).toString()+' / '+d.block;el('updated').textContent='Last successful refresh: '+new Date().toLocaleString();el('rpc').textContent='RPC: connected';el('status').textContent='Verified snapshot / read-only'}catch{el('status').textContent='RPC unavailable. No verified current balances.';el('rpc').textContent='RPC: unavailable';el('wallets').replaceChildren();el('history').replaceChildren();el('contract-actions').replaceChildren();el('contract-address').textContent='Unavailable';el('supply').textContent='Unavailable';el('block').textContent='Snapshot block: unavailable'}finally{busy=false;el('refresh').disabled=false}}
-el('menu-toggle').onclick=()=>{
-const n=el('navigation'),b=el('menu-toggle');
-const open=b.getAttribute('aria-expanded')==='true';
-n.style.display=open?'none':'';
-b.setAttribute('aria-expanded',String(!open));
-b.textContent=open?'MENU +':'MENU -';
-};
 el('refresh').onclick=refresh;el('interval').onchange=()=>{clearInterval(timer);const seconds=Number(el('interval').value);if(seconds)timer=setInterval(refresh,seconds*1000)};refresh();
 </script></body></html>
