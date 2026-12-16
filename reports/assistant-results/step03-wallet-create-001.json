@@ -1,0 +1,25 @@
+{
+  "backup_integrity": "PASS",
+  "balances_wei": {
+    "deployer": 0,
+    "treasury": 0
+  },
+  "chain_id": 84532,
+  "decryption_evidence": "OPERATOR_TERMINAL_VERIFIED",
+  "decryption_validation": "PASS",
+  "deployment": "NOT_PERFORMED",
+  "distinct_addresses": 2,
+  "encrypted_keystores": 2,
+  "next_action": "REVIEW_TESTNET_FUNDING",
+  "permissions": "PASS",
+  "project": "KUZCOIN",
+  "public_addresses": {
+    "deployer": "0x3697940a64ef8283f0eDF7E113ab91733a196A56",
+    "treasury": "0x28d79036b84375CaAd107A1554BAc28d0Cd7e085"
+  },
+  "schema_version": 1,
+  "source_commit": "dda42ae41457249651b30d3cd5017ae83d9507ba",
+  "step": "STEP-03",
+  "step_id": "KUZCOIN-03-WALLET-CREATE-001",
+  "step_status": "PASS"
+}
