@@ -50,7 +50,7 @@ python3 -B tools/dev_flow_generic.py START-DEV-FLOW --step STEP-03 --publish
 
 The second command is an explicitly authorized publication, not a preview. STEP-03 START is already recorded; repeating it should verify the existing receipt and matching remote post rather than create a duplicate.
 
-FINAL uses `python3 -B tools/dev_flow_generic.py FINAL-DEV-FLOW --step STEP-03` and requires a registered acceptance validator. The registry is currently empty, so FINAL is blocked. The generic engine reads committed START drafts but does not yet pin their digests as the legacy engine does. Initial unit tests do not cover all publication and recovery scenarios. Automatic lifecycle triggers and generic GOGIT CLI dispatch are not implemented. The legacy GOGIT CLI supports STEP-01 and STEP-02 only.
+FINAL uses `python3 -B tools/dev_flow_generic.py FINAL-DEV-FLOW --step STEP-03` and requires a registered acceptance validator. STEP-03 has a registered validator and a published FINAL receipt. The generic engine reads committed START drafts but does not yet pin their digests as the legacy engine does. Initial unit tests do not cover all publication and recovery scenarios. The reviewed STEP-03 to STEP-04 transition runs on FINAL or explicit ADVANCE. Generic GOGIT CLI dispatch and unattended scheduling remain pending. The legacy GOGIT CLI supports STEP-01 and STEP-02 only.
 
 ## Recovery
 
@@ -60,3 +60,7 @@ FINAL uses `python3 -B tools/dev_flow_generic.py FINAL-DEV-FLOW --step STEP-03` 
 - Review new step identifiers, the draft digest, the allowed metrics and test expectations together before extending this workflow to another step. A FINAL comment does not automatically close the GitHub thread.
 
 THE KUZ NETWORK - KUSANAGI8200
+
+## Reviewed lifecycle transition
+
+`python3 -B tools/dev_flow_generic.py ADVANCE --step STEP-03 --publish` verifies or publishes FINAL, then verifies or publishes the reviewed STEP-04 START. Without `--publish`, it previews only. Unknown transitions fail closed. No blockchain operation is invoked. Future transitions require reviewed drafts and validators.
