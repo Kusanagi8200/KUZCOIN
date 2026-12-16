@@ -17,6 +17,10 @@ This is an experimental, unaudited testnet project. It is not designed for finan
 - Limit optional test ETH grants. Faucets may have quotas and eligibility requirements.
 - Default Anvil development accounts are publicly known and **must never hold real funds**.
 
+## Development publication safeguards
+
+Use a clean synchronized main checkout for authorized operational publication. Verify timestamped Git bundles and SHA-256 before writes. Publish only controlled evidence; reserve a request before a Discussion mutation and verify its receipt afterward. Stop on ambiguous publication or failed synchronization. Git bundles are not wallet recovery backups. See [DEV-FLOW](DEV-FLOW.md).
+
 ## Smart contract design
 
 The initial contract uses the OpenZeppelin ERC-20 implementation.
