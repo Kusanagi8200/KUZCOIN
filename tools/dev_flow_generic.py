@@ -202,16 +202,43 @@ def process(step, command, publish=False):
     print("PUBLICATION=VERIFIED")
     print("URL=" + item["url"])
 
+# Only reviewed transitions are enabled.
+TRANSITIONS = {"STEP-03": "STEP-04"}
+
+
+def transition(step, publish=False):
+    k.check(step in TRANSITIONS, "No reviewed transition")
+    successor = TRANSITIONS[step]
+    k.ready()
+    opening(successor)
+    process(step, d.FINAL, publish)
+    if not publish:
+        print("NEXT_STEP=" + successor)
+        print("TRANSITION=DRY_RUN")
+        return
+    _, rec = paths(step, d.FINAL)
+    k.check(k.safe_path(rec).is_file(), "Missing FINAL receipt")
+    process(successor, d.START, True)
+    _, rec = paths(successor, d.START)
+    k.check(k.safe_path(rec).is_file(), "Missing successor START receipt")
+    print("NEXT_STEP=" + successor)
+    print("TRANSITION=VERIFIED")
+    print("DEPLOYMENT_AUTHORIZED=NO")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=[d.START, d.FINAL])
+    parser.add_argument("command", choices=[d.START, d.FINAL, "ADVANCE"])
     parser.add_argument("--step", required=True)
     parser.add_argument("--publish", action="store_true")
     args = parser.parse_args()
     with k.lock():
         if args.publish:
             k.test_flow()
-        process(args.step, args.command, args.publish)
+        if args.command == "ADVANCE" or (args.command == d.FINAL and args.step in TRANSITIONS):
+            transition(args.step, args.publish)
+        else:
+            process(args.step, args.command, args.publish)
 
 if __name__ == "__main__":
     k.execute(main)
