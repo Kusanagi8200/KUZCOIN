@@ -83,10 +83,21 @@ def collect(head):
         k.run("git", "clone", "--no-local", "--no-checkout", str(k.ROOT), tmp, timeout=180)
         subprocess.run(["git", "-C", tmp, "checkout", "--detach", dep["source_commit"]],
                        check=True, capture_output=True, timeout=90)
-        subprocess.run(["git", "-C", tmp, "submodule", "update", "--init", "--recursive"],
-                       check=True, capture_output=True, timeout=180)
-        built = subprocess.run(["forge", "inspect", "src/KuzCoin.sol:KuzCoin", "deployedBytecode"],
-                               cwd=tmp, check=True, capture_output=True, timeout=180).stdout.decode().strip()
+        dependency = k.ROOT / "lib/openzeppelin-contracts"
+        revision = "c64a1edb67b6e3f4a15cca8909c9482ad33a02b0"
+        k.check(dependency.is_dir(), "OpenZeppelin dependency missing")
+        target = str(Path(tmp) / "lib/openzeppelin-contracts")
+        k.run("git", "clone", "--no-local", "--no-checkout", str(dependency), target, timeout=180)
+        k.run("git", "-C", target, "checkout", "--detach", revision, timeout=90)
+        k.check(k.run("git", "-C", target, "rev-parse", "HEAD").decode().strip() == revision,
+                "OpenZeppelin revision mismatch")
+        k.check((Path(target) / "contracts/token/ERC20/ERC20.sol").is_file(),
+                "OpenZeppelin ERC20 source missing")
+        try:
+            built = subprocess.run(["forge", "inspect", "src/KuzCoin.sol:KuzCoin", "deployedBytecode"],
+                                   cwd=tmp, check=True, capture_output=True, timeout=180).stdout.decode().strip()
+        except subprocess.CalledProcessError as exc:
+            raise ValueError("Reviewed Foundry runtime build failed") from exc
     k.check(code.lower() == built.lower(), "Reviewed runtime mismatch")
     k.check(call(address, "name()(string)", block) == '"KUZAI Coin"'
             and call(address, "symbol()(string)", block) == '"KUZ"'
