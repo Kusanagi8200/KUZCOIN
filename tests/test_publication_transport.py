@@ -79,3 +79,14 @@ class PublicationTransport(unittest.TestCase):
         result, calls = self.exercise(self.checks(), wrong_parent=True)
         self.assertIn("Unexpected merge lineage", result)
         self.assertNotIn(("merge", "--ff-only", "origin/main"), calls)
+
+    def test_wait_for_ci_registration(self):
+        with patch.object(k, "verify_publication_ci", side_effect=[False, False, True, True]) as verify, patch.object(k.time, "sleep") as sleep:
+            k.wait_publication_ci("b"*40)
+            self.assertEqual(sleep.call_count, 2)
+            verify.assert_called_with("b"*40)
+
+    def test_wait_timeout(self):
+        with patch.object(k, "verify_publication_ci", return_value=False), patch.object(k.time, "monotonic", side_effect=[0, 901]):
+            with self.assertRaisesRegex(ValueError, "Mandatory CI timeout"):
+                k.wait_publication_ci("b"*40)
