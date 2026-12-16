@@ -1,7 +1,10 @@
 <?php
 declare(strict_types=1);
 // Only the dedicated LAN listener may serve this application.
-$ip = $_SERVER['REMOTE_ADDR'] ?? '';
+$peer = $_SERVER['REMOTE_ADDR'] ?? '';
+if ($peer !== '127.0.0.1') { http_response_code(403); exit; }
+// Caddy overwrites this header; the backend listens only on loopback.
+$ip = $_SERVER['HTTP_X_KUZ_CLIENT_IP'] ?? '';
 if (!filter_var($ip,FILTER_VALIDATE_IP,FILTER_FLAG_IPV4) || !str_starts_with($ip,'10.47.14.')) {
     http_response_code(403); exit;
 }
