@@ -1,19 +1,17 @@
 {
   "metrics": {
-    "build_pass": 1,
-    "format_pass": 1,
-    "tests_failed": 0,
-    "tests_passed": 7,
-    "tests_skipped": 0
+    "cast_present": 1,
+    "chain_id": 84532,
+    "rpc_pass": 1
   },
-  "next_action": "REVIEW_STEP_01",
-  "producer": "tools/gogit_public.py",
-  "producer_sha256": "157363cd88cbff0aa33044ac611d189ff4c85cac96d11182655e4da3851a480a",
+  "next_action": "REVIEW_STEP_02_WALLETS",
+  "producer": "tools/gogit_network.py",
+  "producer_sha256": "972b36f740f3dca52d9a14e0f1b121affc6adafb2d77eb4e9321af342e978ccd",
   "project": "KUZCOIN",
-  "provenance": "FHC2_LOCAL_FOUNDRY",
+  "provenance": "FHC2_LOCAL_BASE_SEPOLIA_RPC",
   "schema_version": 1,
-  "source_commit": "66f4769dc59d3a3b5e1725f1bdf37c423031b499",
-  "step": "STEP-01",
-  "step_id": "KUZCOIN-01-FHC2-BUILD-001",
+  "source_commit": "2bfb16e7a8f59b4d597883e3b154a535acfff19e",
+  "step": "STEP-02",
+  "step_id": "KUZCOIN-02-FHC2-NETWORK-001",
   "step_status": "PASS"
 }
