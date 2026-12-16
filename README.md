@@ -4,7 +4,7 @@
 
 An open-source laboratory project to create and transfer an **ERC-20 test token** on **Base Sepolia**. The goal is to experiment with token creation, EVM wallets, blockchain transactions, free distribution, and possible future integration with KUZAI.ORG.
 
-> **Project status - December 2, 2026** --> Initial source code and documentation published. Contract NOT deployed. No tokens distributed. Build and tests on FHC2 have not yet been performed.
+> **Project status - December 16, 2026** --> STEP-01 local build and seven contract tests passed on FHC2. STEP-02 verified the public Base Sepolia RPC and chain ID 84532 on FHC2. The deployer and treasury wallets, test ETH, deployment simulation, contract deployment and distributions are pending. No contract has been deployed and no tokens have been distributed.
 
 ## Project specifications
 
@@ -32,7 +32,7 @@ An open-source laboratory project to create and transfer an **ERC-20 test token*
 [Evidence history](reports/assistant-results/history) |
 [START and FINAL workflow](docs/DEV-FLOW.md)
 
-The initial local preflight is under review. The [reference CI run](https://github.com/Kusanagi8200/KUZCOIN/actions/runs/46788283576) passed all seven tests. A local build still needs separate evidence.
+The [FHC2 build report](reports/assistant-results/history/KUZCOIN-01-FHC2-BUILD-001.json) records seven passing contract tests. The [FHC2 network report](reports/assistant-results/history/KUZCOIN-02-FHC2-NETWORK-001.json) records a successful read-only Base Sepolia check. GOGIT reads the latest report and its matching immutable history; it does not collect or publish raw terminal output. GitHub Actions runs the Solidity and offline DEV-FLOW checks in separate workflows. The STEP-01 START and FINAL posts are in the Development Log; the STEP-02 network report does not imply a STEP-02 Discussion post or a completed wallet phase.
 
 ## Repository structure
 
@@ -50,6 +50,8 @@ The initial local preflight is under review. The [reference CI run](https://gith
 | docs/ROADMAP.md | Project phases and validation gates |
 | docs/DECISIONS.md | Decisions from the initial discussion |
 | .github/workflows/ci.yml | GitHub Actions build and test workflow |
+| .github/workflows/dev-flow-checks.yml | Offline GOGIT and DEV-FLOW tests |
+| docs/STEP-02-GOGIT.md | Network check and sanitized report publication |
 
 ## Local quick start
 
@@ -67,12 +69,14 @@ forge test -vv
 
 Dependency versions are pinned to specific release tags for the initial prototype. See the [complete installation guide](docs/INSTALLATION.md) for installing Foundry, checking the network, preparing encrypted wallets, simulating deployment, and broadcasting a deployment transaction.
 
+Base Sepolia does not require a website account to access its public RPC or hold tokens. The project needs two distinct EVM wallet addresses with private keys controlled by the operator: the deployer pays deployment gas and the treasury receives the initial supply. A third-party faucet used to obtain test ETH may impose its own sign-in or eligibility requirements. Never enter private keys into a faucet.
+
 ## Development plan
 
-1. **Initialize** the repository, contract, and documentation.
-2. **Build and test locally** on FHC2 and review actual command results.
-3. **Prepare** separate deployer and treasury wallets, then obtain Base Sepolia test ETH from a faucet.
-4. **Simulate and deploy** only on Base Sepolia after explicit approval.
+1. **Initialize** the repository, contract, and documentation. Completed.
+2. **Build and test locally** on FHC2; verify the Base Sepolia RPC and chain ID. Completed with GOGIT reports.
+3. **Prepare** separate deployer and treasury wallets, securely back up their recovery material, then obtain Base Sepolia test ETH. Pending separate authorization.
+4. **Simulate** deployment without broadcasting; **deploy** on Base Sepolia only after separate explicit approval.
 5. **Verify** the contract address, total supply, and treasury balance on the explorer.
 6. **Test KUZ transfers** between two independent wallets, including test ETH transaction fees.
 7. **Distribute KUZ for free**, initially through a manual and auditable workflow.
