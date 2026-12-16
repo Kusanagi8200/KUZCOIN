@@ -14,13 +14,7 @@ function rpc(string $method, array $params): string {
     if (!isset($data['result']) || !is_string($data['result']) || !preg_match('/^0x[0-9a-f]+$/i',$data['result'])) throw new RuntimeException('Invalid RPC result');
     return $data['result'];
 }
-function units(string $hex): string {
-    $n='0';
-    foreach(str_split(substr($hex,2)) as $digit) {
-        $n=bcadd(bcmul($n,'16',0),(string)hexdec($digit),0);
-    }
-    return bcdiv($n,'1000000000000000000',18);
-}
+require_once __DIR__.'/units.php';
 try {
     if (rpc('eth_chainId',[])!=='0x14a34') throw new RuntimeException('Wrong network');
     $block=rpc('eth_blockNumber',[]);
