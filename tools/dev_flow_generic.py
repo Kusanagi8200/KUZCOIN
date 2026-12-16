@@ -1,5 +1,6 @@
 """Generic START/FINAL engine for reviewed KUZCOIN steps."""
 import argparse
+import json
 import re
 import sys
 from pathlib import Path
@@ -10,7 +11,49 @@ import kuz_git as k
 import dev_flow as d
 
 # Register reviewed FINAL validators explicitly.
-VALIDATORS = {}
+def wallet_final():
+    reports = []
+    for name, step_id in (
+        ("wallet-create", "WALLET-CREATE"),
+        ("wallet-funding", "WALLET-FUNDING"),
+        ("cost-estimate", "COST-ESTIMATE"),
+    ):
+        rel = k.REPORTS / f"step03-{name}-001.json"
+        raw = k.committed(rel)
+        report = json.loads(raw)
+        k.check(raw == k.encode(report), "Noncanonical evidence")
+        k.check(k.git("rev-list", "--count", "HEAD", "--", str(rel)) == "1",
+                "Evidence history changed")
+        k.check(report["project"] == "KUZCOIN" and report["step"] == "STEP-03"
+                and report["step_id"] == f"KUZCOIN-03-{step_id}-001"
+                and report["step_status"] == "PASS"
+                and report["chain_id"] == 84532
+                and report["deployment"] == "NOT_PERFORMED", "Invalid STEP-03 evidence")
+        reports.append(report)
+    creation, funding, cost = reports
+    addresses = creation["public_addresses"]
+    k.check(set(addresses) == {"deployer", "treasury"}
+            and all(re.fullmatch(r"0x[0-9a-fA-F]{40}", a) for a in addresses.values())
+            and len({a.lower() for a in addresses.values()}) == 2
+            and creation["encrypted_keystores"] == 2
+            and creation["distinct_addresses"] == 2
+            and all(creation[key] == "PASS" for key in
+                    ("permissions", "backup_integrity", "decryption_validation")),
+            "Wallet validation failed")
+    k.check(funding["deployer_funded"] is True
+            and funding["balances_wei"]["deployer"] > 0, "Funding missing")
+    estimated = cost["estimated_cost_wei"]
+    k.check(type(estimated) is int and estimated > 0
+            and cost["safety_multiplier"] == 2
+            and cost["required_balance_wei"] == 2 * estimated
+            and cost["deployer_balance_wei"] >= 2 * estimated
+            and cost["funding_sufficient"] is True
+            and cost["simulation"] == "PASS" and cost["broadcast"] is False,
+            "Cost validation failed")
+    return cost, k.REPORTS / "step03-cost-estimate-001.json"
+
+
+VALIDATORS = {"STEP-03": wallet_final}
 
 def validate_step(step):
     k.check(re.fullmatch(r"STEP-[0-9]{2}", step)
