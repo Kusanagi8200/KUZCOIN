@@ -44,7 +44,7 @@
 
 ## Development control plane
 
-GitHub stores source, CI results, sanitized GOGIT evidence and DEV-FLOW requests and receipts. FHC2 performs local acceptance checks and authorized Discussion publication through GitHub CLI. The generic engine is integrated but automatic lifecycle triggering and STEP-03 FINAL validation are pending. GitHub Actions performs separate Solidity and offline publication tests. No signing keys are required in GitHub or on the VPS.
+GitHub stores source, CI results, sanitized GOGIT evidence and DEV-FLOW requests and receipts. FHC2 performs local acceptance checks and authorized Discussion publication through GitHub CLI. The generic engine validates FINAL evidence through STEP-06 and opens reviewed successor steps through STEP-07. GitHub Actions performs mandatory Solidity, offline publication and Wallet Manager PHP checks. GOGIT publications use protected pull requests and bounded REST CI polling. No signing keys are required in GitHub or on the VPS.
 
 ## Minimal token lifecycle
 
