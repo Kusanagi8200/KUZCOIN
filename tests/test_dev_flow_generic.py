@@ -44,6 +44,32 @@ class GenericFlowTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 g.wallet_final()
 
+    def test_transition_order(self):
+        with patch.object(g.k, "ready"), patch.object(g, "opening"), \
+             patch.object(g, "process") as process, patch.object(g.k, "safe_path") as path:
+            path.return_value.is_file.return_value = True
+            g.transition("STEP-03", True)
+            self.assertEqual([c.args for c in process.call_args_list],
+                             [("STEP-03", g.d.FINAL, True), ("STEP-04", g.d.START, True)])
+
+    def test_transition_blocks_missing_final(self):
+        with patch.object(g.k, "ready"), patch.object(g, "opening"), \
+             patch.object(g, "process") as process, patch.object(g.k, "safe_path") as path:
+            path.return_value.is_file.return_value = False
+            with self.assertRaises(ValueError):
+                g.transition("STEP-03", True)
+            process.assert_called_once_with("STEP-03", g.d.FINAL, True)
+
+    def test_transition_preview(self):
+        with patch.object(g.k, "ready"), patch.object(g, "opening"), \
+             patch.object(g, "process") as process:
+            g.transition("STEP-03")
+            process.assert_called_once_with("STEP-03", g.d.FINAL, False)
+
+    def test_unknown_transition(self):
+        with self.assertRaises(ValueError):
+            g.transition("STEP-04", True)
+
     def test_request_deterministic(self):
         first = g.request("STEP-03", g.d.START, "body")
         self.assertEqual(first, g.request("STEP-03", g.d.START, "body"))
