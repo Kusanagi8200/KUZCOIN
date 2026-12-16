@@ -173,6 +173,8 @@ def merge_publication(head, tip):
 def publish_files(head, files, message):
     """Only store explicitly selected paths. Never reset, force or retry on failure."""
     check(ready() == head, "Base changed")
+    check(not (Path(git("rev-parse", "--absolute-git-dir")) / "kuzcoin-publication.json").exists(),
+          "Pending publication journal; inspect before retry")
     for rel in files:
         dest = safe_path(rel)
         if dest.exists():
@@ -202,7 +204,14 @@ def publish_files(head, files, message):
           and git("diff", "--name-only", head, tip).splitlines() == paths, "Commit differs")
     for path, data in files.items():
         check(committed(path) == data, "Committed data differs")
+    journal = Path(git("rev-parse", "--absolute-git-dir")) / "kuzcoin-publication.json"
+    with journal.open("xb") as out:
+        out.write(encode({"base": head, "tip": tip, "paths": paths,
+                          "sha256": {str(p): sha(v) for p, v in files.items()}}))
+        out.flush()
+        os.fsync(out.fileno())
     merged = merge_publication(head, tip)
+    journal.unlink()
     print("SYNCED_COMMIT=" + merged)
     return merged
 
