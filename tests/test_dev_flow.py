@@ -223,6 +223,7 @@ class Flow(unittest.TestCase):
     def test_step_one_report_survives_unrelated_flow_update(self):
         self.publish_build()
         (self.root / "tools/dev_flow.py").write_text("# changed flow\n")
+        (self.root / "tools/gogit_public.py").write_text("# changed producer\n")
         self.commit_all("update the flow")
         k.git("push")
         self.assertEqual(g.read_report(final=True)["step_status"], "PASS")
