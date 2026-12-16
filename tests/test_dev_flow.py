@@ -14,6 +14,7 @@ SOURCE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SOURCE / "tools"))
 import dev_flow as d
 import gogit_public as g
+import gogit_network as n
 import kuz_git as k
 
 
@@ -37,7 +38,7 @@ class Flow(unittest.TestCase):
         k.git("init", "--quiet", "-b", "main")
         k.git("config", "user.name", "Local Test")
         k.git("config", "user.email", "test@example.invalid")
-        for path in (d.DRAFT, g.history(g.BASELINE), g.PRODUCER, Path("tools/kuz_git.py"),
+        for path in (d.DRAFT, g.history(g.BASELINE), g.PRODUCER, n.PRODUCER, Path("tools/kuz_git.py"),
                      Path("tools/dev_flow.py")):
             (self.root / path).parent.mkdir(exist_ok=True, parents=True)
             shutil.copyfile(SOURCE / path, self.root / path)
@@ -219,8 +220,65 @@ class Flow(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Code changed"):
             g.read_report(final=True)
 
+    def test_step_one_report_survives_unrelated_flow_update(self):
+        self.publish_build()
+        (self.root / "tools/dev_flow.py").write_text("# changed flow\n")
+        (self.root / "tools/gogit_public.py").write_text("# changed producer\n")
+        self.commit_all("update the flow")
+        k.git("push")
+        self.assertEqual(g.read_report(final=True)["step_status"], "PASS")
+
     def test_gogit_never_publishes(self):
         with patch.object(sys, "argv", ["dev_flow.py", "GOGIT", "--publish"]):
             with self.assertRaisesRegex(ValueError, "read-only"):
                 d.main()
         self.assertFalse(self.posts)
+
+    def test_network_report_round_trip_and_gogit(self):
+        original_run = k.run
+
+        def fake_run(*args, **kwargs):
+            if args[:2] == ("cast", "--version"):
+                return b"cast test-version\n"
+            if args[:2] == ("cast", "chain-id"):
+                return b"84532\n"
+            return original_run(*args, **kwargs)
+
+        with patch.object(n.socket, "gethostname", return_value="fhc2"), \
+             patch.object(n.os, "geteuid", return_value=0), \
+             patch.object(n.shutil, "which", return_value="/fake/cast"), \
+             patch.object(k, "run", side_effect=fake_run), \
+             patch.object(k, "test_flow"):
+            with patch.object(sys, "argv", ["gogit_network.py"]):
+                n.main()
+            self.assertFalse((self.root / n.history(n.PREFIX + "001")).exists())
+            with patch.object(sys, "argv", ["gogit_network.py", "--publish"]):
+                n.main()
+        self.assertEqual(n.read_report()["metrics"]["chain_id"], 84532)
+        self.assertEqual(json.loads(k.committed(k.LATEST))["step"], n.STEP)
+        self.assertEqual(len(list((self.root / ".git/kuzcoin-backups").glob("*.bundle"))), 1)
+        self.assertNotIn("test-version", k.committed(k.LATEST).decode())
+        self.assertNotIn("test-version", self.out.getvalue())
+        with patch.object(sys, "argv", ["dev_flow.py", "GOGIT"]):
+            d.main()
+        self.assertIn('"step": "STEP-02"', self.out.getvalue())
+
+    def test_network_rejects_wrong_chain_without_publication(self):
+        original_run = k.run
+
+        def fake_run(*args, **kwargs):
+            if args[:2] == ("cast", "--version"):
+                return b"cast test-version\n"
+            if args[:2] == ("cast", "chain-id"):
+                return b"1\n"
+            return original_run(*args, **kwargs)
+
+        with patch.object(n.socket, "gethostname", return_value="fhc2"), \
+             patch.object(n.os, "geteuid", return_value=0), \
+             patch.object(n.shutil, "which", return_value="/fake/cast"), \
+             patch.object(k, "run", side_effect=fake_run), \
+             patch.object(k, "test_flow"), \
+             patch.object(sys, "argv", ["gogit_network.py", "--publish"]):
+            with self.assertRaisesRegex(ValueError, "chain ID"):
+                n.main()
+        self.assertEqual(json.loads(k.committed(k.LATEST))["step"], k.STEP)

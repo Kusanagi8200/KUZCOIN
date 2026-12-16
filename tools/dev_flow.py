@@ -8,6 +8,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 import kuz_git as k
 import gogit_public as reports
+import gogit_network as network
 
 START, FINAL = "START-DEV-FLOW", "FINAL-DEV-FLOW"
 FLOW = Path("automation/dev-flow")
@@ -205,7 +206,9 @@ def main():
         if args.command == "GOGIT":
             k.check(not args.publish, "GOGIT is read-only")
             k.ready()
-            print(json.dumps(reports.read_report(), indent=2))
+            step = json.loads(k.committed(k.LATEST)).get("step")
+            k.check(step in (k.STEP, network.STEP), "Unknown report step")
+            print(json.dumps((reports if step == k.STEP else network).read_report(), indent=2))
         else:
             if args.publish:
                 k.test_flow()
