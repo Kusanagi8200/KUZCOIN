@@ -53,7 +53,35 @@ def wallet_final():
     return cost, k.REPORTS / "step03-cost-estimate-001.json"
 
 
-VALIDATORS = {"STEP-03": wallet_final}
+def simulation_final():
+    rel = k.REPORTS / "step04-simulation-001.json"
+    raw = k.committed(rel)
+    report = json.loads(raw)
+    wallets = json.loads(k.committed(k.REPORTS / "step03-wallet-create-001.json"))
+    k.check(raw == k.encode(report)
+            and report["project"] == "KUZCOIN"
+            and report["step"] == "STEP-04"
+            and report["step_id"] == "KUZCOIN-04-SIMULATION-001"
+            and report["chain_id"] == 84532
+            and report["public_addresses"] == wallets["public_addresses"]
+            and all(report[key] == "PASS" for key in
+                    ("format", "build", "contract_tests", "dev_flow_tests", "simulation"))
+            and report["broadcast"] is False
+            and report["deployment"] == "NOT_PERFORMED",
+            "Invalid simulation evidence")
+    for field, path in (("contract_sha256", "src/KuzCoin.sol"),
+                        ("deploy_script_sha256", "script/DeployKuzCoin.s.sol")):
+        k.check(report[field] == k.sha(k.committed(Path(path))), "Source changed")
+    cost = report["estimated_cost_wei"]
+    k.check(type(cost) is int and cost > 0
+            and report["safety_multiplier"] == 2
+            and report["required_balance_wei"] == 2 * cost
+            and report["deployer_balance_wei"] >= 2 * cost
+            and report["funding_sufficient"] is True, "Funding insufficient")
+    return report, rel
+
+
+VALIDATORS = {"STEP-03": wallet_final, "STEP-04": simulation_final}
 
 def validate_step(step):
     k.check(re.fullmatch(r"STEP-[0-9]{2}", step)
@@ -203,7 +231,7 @@ def process(step, command, publish=False):
     print("URL=" + item["url"])
 
 # Only reviewed transitions are enabled.
-TRANSITIONS = {"STEP-03": "STEP-04"}
+TRANSITIONS = {"STEP-03": "STEP-04", "STEP-04": "STEP-05"}
 
 
 def transition(step, publish=False):
