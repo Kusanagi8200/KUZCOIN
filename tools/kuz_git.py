@@ -5,6 +5,7 @@ import json
 import os
 import subprocess
 import sys
+import re
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
@@ -122,9 +123,58 @@ def backup(head):
     print("BACKUP_SHA256=" + digest)
 
 
+def merge_publication(head, tip):
+    """Publish a reviewed commit through a PR, never directly to main."""
+    branch = "automation/publication-" + tip
+    git("push", "origin", f"{tip}:refs/heads/{branch}")
+    url = run("gh", "pr", "create", "--repo", REPO, "--base", "main",
+              "--head", branch, "--title", "KUZCOIN automated publication",
+              "--body", "Validated GOGIT or DEV-FLOW publication.").decode().strip()
+    check(re.fullmatch(re.escape(URL) + r"/pull/[1-9][0-9]*", url),
+          "Unexpected PR URL")
+    print("PUBLICATION_PR=" + url, flush=True)
+    # Do not request auto-merge before checks: while protection is disabled,
+    # GitHub could merge immediately. Explicitly verify all three jobs first.
+    run("gh", "pr", "checks", url, "--repo", REPO, "--watch",
+        "--interval", "10", timeout=900)
+    checks = json.loads(run("gh", "pr", "checks", url, "--repo", REPO,
+                            "--json", "name,state"))
+    for name in ("php", "offline-tests", "solidity"):
+        matches = [item for item in checks if item["name"] == name]
+        check(len(matches) == 1 and matches[0]["state"] == "SUCCESS",
+              "Mandatory CI missing or unsuccessful: " + name)
+    run("gh", "pr", "merge", url, "--repo", REPO, "--auto", "--merge",
+        "--match-head-commit", tip)
+    # Checks can finish before GitHub records the merge.
+    import time
+    for _ in range(60):
+        pr = json.loads(run("gh", "pr", "view", url, "--repo", REPO,
+                            "--json", "state,headRefOid,mergeCommit,baseRefName"))
+        check(pr["headRefOid"] == tip and pr["baseRefName"] == "main",
+              "Publication PR changed")
+        check(pr["state"] != "CLOSED", "Publication PR closed without merge")
+        if pr["state"] == "MERGED":
+            merged = pr["mergeCommit"]["oid"]
+            git("fetch", "origin", "main")
+            check(git("rev-parse", "origin/main") == merged,
+                  "Remote advanced after publication; inspect before continuing")
+            check(git("rev-parse", merged + "^1") == head
+                  and git("rev-parse", merged + "^2") == tip,
+                  "Unexpected merge lineage")
+            check(not git("diff", "--name-only", tip, merged),
+                  "Merged content differs")
+            git("merge", "--ff-only", "origin/main")
+            check(ready() == merged, "Synchronization check failed")
+            return merged
+        time.sleep(5)
+    raise ValueError("Publication merge pending; inspect PR before retry")
+
+
 def publish_files(head, files, message):
     """Only store explicitly selected paths. Never reset, force or retry on failure."""
     check(ready() == head, "Base changed")
+    check(not (Path(git("rev-parse", "--absolute-git-dir")) / "kuzcoin-publication.json").exists(),
+          "Pending publication journal; inspect before retry")
     for rel in files:
         dest = safe_path(rel)
         if dest.exists():
@@ -154,10 +204,16 @@ def publish_files(head, files, message):
           and git("diff", "--name-only", head, tip).splitlines() == paths, "Commit differs")
     for path, data in files.items():
         check(committed(path) == data, "Committed data differs")
-    git("push", "origin", "HEAD:refs/heads/main")
-    check(ready() == tip, "Synchronization check failed")
-    print("SYNCED_COMMIT=" + tip)
-    return tip
+    journal = Path(git("rev-parse", "--absolute-git-dir")) / "kuzcoin-publication.json"
+    with journal.open("xb") as out:
+        out.write(encode({"base": head, "tip": tip, "paths": paths,
+                          "sha256": {str(p): sha(v) for p, v in files.items()}}))
+        out.flush()
+        os.fsync(out.fileno())
+    merged = merge_publication(head, tip)
+    journal.unlink()
+    print("SYNCED_COMMIT=" + merged)
+    return merged
 
 
 def execute(action):

@@ -58,8 +58,15 @@ class Flow(unittest.TestCase):
 
         self.enterContext(patch.object(k, "git", local))
         self.enterContext(patch.object(k, "api", self.api))
+        self.enterContext(patch.object(k, "merge_publication", self.local_publication))
         self.threads, self.comments, self.posts = [], [], []
         self.timeout = False
+
+    def local_publication(self, head, tip):
+        # Offline fixture only: emulate the transport without contacting GitHub.
+        k.git("push", "origin", "HEAD:refs/heads/main")
+        self.assertEqual(k.ready(), tip)
+        return tip
 
     def commit_all(self, message):
         k.git("add", "--all")
