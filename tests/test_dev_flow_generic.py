@@ -112,5 +112,29 @@ class GenericFlowTests(unittest.TestCase):
             self.assertEqual(body, "Body")
             self.assertTrue(title.startswith("KUZCOIN"))
 
+    def test_resume_reserved_start(self):
+        from unittest.mock import MagicMock
+        item = {"id": "discussion", "url": "https://github.com/Kusanagi8200/KUZCOIN/discussions/99"}
+        req, rec = g.paths("STEP-07", g.d.START)
+        data = g.request("STEP-07", g.d.START, "Body")
+        def path(rel):
+            result = MagicMock()
+            result.exists.return_value = rel == req
+            return result
+        with patch.object(g.k, "ready", return_value="head"), \
+             patch.object(g, "opening", return_value=("Title", "Body")), \
+             patch.object(g.d, "category", return_value=("repo", "cat")), \
+             patch.object(g, "find_start", side_effect=[None, None, None, item]), \
+             patch.object(g.k, "safe_path", side_effect=path), \
+             patch.object(g.k, "committed", side_effect=lambda rel: data if rel == req else b"receipt"), \
+             patch.object(g.k, "git", return_value="1"), \
+             patch.object(g.d, "send", return_value=item) as send, \
+             patch.object(g, "receipt", return_value=b"receipt"), \
+             patch.object(g.k, "publish_files") as publish:
+            g.process("STEP-07", g.d.START, True, resume=True)
+            send.assert_called_once()
+            publish.assert_called_once_with("head", {rec: b"receipt"},
+                                            "dev-flow: verify STEP-07 START-DEV-FLOW")
+
 if __name__ == "__main__":
     unittest.main()
