@@ -1,0 +1,174 @@
+"""Generic START/FINAL engine for reviewed KUZCOIN steps."""
+import argparse
+import re
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+
+import kuz_git as k
+import dev_flow as d
+
+# Register reviewed FINAL validators explicitly.
+VALIDATORS = {}
+
+def validate_step(step):
+    k.check(re.fullmatch(r"STEP-[0-9]{2}", step)
+            and int(step[-2:]) >= 3, "Unsupported generic step")
+    return step
+
+def paths(step, command):
+    validate_step(step)
+    k.check(command in (d.START, d.FINAL), "Invalid command")
+    suffix = "start" if command == d.START else "final"
+    name = f"{step}-{suffix}.json"
+    return d.FLOW / "requests" / name, d.FLOW / "receipts" / name
+
+def opening(step):
+    rel = Path(f"docs/discussions/steps/{step}-start.md")
+    raw = k.committed(rel)
+    title, body = raw.decode().split("\n", 1)
+    k.check(title.startswith(f"# KUZCOIN | {step} - "),
+            "Invalid START title")
+    k.check(bool(body.strip()), "Empty START body")
+    return title[2:], body.strip()
+
+def request(step, command, body, evidence=None):
+    value = {
+        "schema_version": 1,
+        "step": validate_step(step),
+        "command": command,
+        "body_sha256": k.sha(body.encode()),
+    }
+    if evidence is not None:
+        value.update(evidence)
+    return k.encode(value)
+
+def receipt(step, command, data, item):
+    req, _ = paths(step, command)
+    k.check(k.committed(req) == data, "Request mismatch")
+    commit = k.git("log", "-1", "--format=%H", "--", str(req))
+    k.check(k.git("rev-list", "--count", "HEAD", "--", str(req)) == "1",
+            "Request changed")
+    return k.encode({
+        "schema_version": 1,
+        "step": step,
+        "command": command,
+        "request_sha256": k.sha(data),
+        "source_commit": commit,
+        "github_url": item["url"],
+        "published_at_utc": item["createdAt"],
+        "status": "PUBLISHED",
+    })
+
+def find_start(step, cat_id, title, body):
+    matches = [
+        item for item in d.pages(d.DISCUSSIONS, "repository", "discussions")
+        if item["title"].startswith(f"KUZCOIN | {step} - ")
+    ]
+    item = d.find_one(matches, body,
+                      re.escape(k.URL) + r"/discussions/[1-9][0-9]*")
+    if item:
+        k.check(item["title"] == title and item["category"]["id"] == cat_id,
+                "Unexpected Discussion")
+    return item
+
+def find_final(step, thread, body):
+    marker = f"## KUZCOIN | {step} - Final report"
+    matches = [
+        item for item in d.pages(d.COMMENTS, "node", "comments", id=thread["id"])
+        if marker in item["body"]
+    ]
+    return d.find_one(matches, body,
+                      re.escape(thread["url"]) + r"#discussioncomment-[1-9][0-9]*")
+
+def final_evidence(step):
+    k.check(step in VALIDATORS, "No reviewed FINAL validator")
+    report, rel = VALIDATORS[step]()
+    k.check(report["step"] == step and report["step_status"] == "PASS",
+            "Invalid FINAL evidence")
+    raw = k.committed(rel)
+    k.check(raw == k.encode(report), "Evidence differs")
+    k.check(k.git("rev-list", "--count", "HEAD", "--", str(rel)) == "1",
+            "Evidence history changed")
+    origin = k.git("log", "-1", "--format=%H", "--", str(rel))
+    body = (
+        f"## KUZCOIN | {step} - Final report\n\n"
+        "The registered acceptance validator passed.\n\n"
+        f"[Verified GOGIT report]({k.URL}/blob/{origin}/{rel})"
+    )
+    return body, {"report": str(rel), "report_sha256": k.sha(raw)}
+
+def process(step, command, publish=False):
+    validate_step(step)
+    head = k.ready()
+    title, start_body = opening(step)
+    repo_id, cat_id = d.category()
+    thread = find_start(step, cat_id, title, start_body)
+    evidence = None
+
+    if command == d.FINAL:
+        k.check(thread is not None, "Missing START")
+        _, start_rec = paths(step, d.START)
+        start_data = request(step, d.START, start_body)
+        k.check(k.committed(start_rec) ==
+                receipt(step, d.START, start_data, thread),
+                "Invalid START receipt")
+        body, evidence = final_evidence(step)
+    else:
+        body = start_body
+
+    data = request(step, command, body, evidence)
+    req, rec = paths(step, command)
+
+    def lookup():
+        if command == d.START:
+            return find_start(step, cat_id, title, body)
+        return find_final(step, thread, body)
+
+    item = lookup()
+    pending = k.safe_path(req).exists()
+    if pending:
+        k.check(k.committed(req) == data, "Conflicting request")
+    if k.safe_path(rec).exists():
+        k.check(pending and item and
+                k.committed(rec) == receipt(step, command, data, item),
+                "Invalid publication receipt")
+        print("PUBLICATION=ALREADY_VERIFIED")
+        return
+
+    k.check(pending == bool(item), "Uncertain publication; stop")
+    if not publish:
+        print(body)
+        print("PUBLICATION=DRY_RUN")
+        return
+
+    if not pending:
+        head = k.publish_files(
+            head, {req: data}, f"dev-flow: request {step} {command}")
+        remote = d.send(command, repo_id, cat_id, thread, title, body)
+        item = lookup()
+        k.check(item and all(item[key] == remote[key]
+                            for key in ("id", "url")),
+                "Publication readback failed")
+
+    verified = receipt(step, command, data, item)
+    k.publish_files(head, {rec: verified},
+                    f"dev-flow: verify {step} {command}")
+    k.check(k.committed(rec) == verified, "Receipt readback failed")
+    print("PUBLICATION=VERIFIED")
+    print("URL=" + item["url"])
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", choices=[d.START, d.FINAL])
+    parser.add_argument("--step", required=True)
+    parser.add_argument("--publish", action="store_true")
+    args = parser.parse_args()
+    with k.lock():
+        if args.publish:
+            k.test_flow()
+        process(args.step, args.command, args.publish)
+
+if __name__ == "__main__":
+    k.execute(main)

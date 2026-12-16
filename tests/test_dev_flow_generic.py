@@ -1,0 +1,46 @@
+import sys
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+
+import dev_flow_generic as g
+
+class GenericFlowTests(unittest.TestCase):
+    def test_valid_step(self):
+        self.assertEqual(g.validate_step("STEP-03"), "STEP-03")
+
+    def test_invalid_steps(self):
+        for step in ("STEP-01", "STEP-02", "../secret", "STEP-003"):
+            with self.assertRaises(ValueError):
+                g.validate_step(step)
+
+    def test_paths(self):
+        req, rec = g.paths("STEP-03", g.d.START)
+        self.assertEqual(req.name, "STEP-03-start.json")
+        self.assertEqual(rec.name, req.name)
+        self.assertNotEqual(req.parent, rec.parent)
+
+    def test_invalid_command(self):
+        with self.assertRaises(ValueError):
+            g.paths("STEP-03", "UNKNOWN")
+
+    def test_unregistered_final(self):
+        with self.assertRaises(ValueError):
+            g.final_evidence("STEP-03")
+
+    def test_request_deterministic(self):
+        first = g.request("STEP-03", g.d.START, "body")
+        self.assertEqual(first, g.request("STEP-03", g.d.START, "body"))
+        self.assertNotEqual(first, g.request("STEP-03", g.d.START, "other"))
+
+    def test_start_draft(self):
+        with patch.object(g.k, "committed",
+                          return_value=b"# KUZCOIN | STEP-03 - Start\nBody"):
+            title, body = g.opening("STEP-03")
+            self.assertEqual(body, "Body")
+            self.assertTrue(title.startswith("KUZCOIN"))
+
+if __name__ == "__main__":
+    unittest.main()
