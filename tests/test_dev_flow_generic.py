@@ -28,7 +28,21 @@ class GenericFlowTests(unittest.TestCase):
 
     def test_unregistered_final(self):
         with self.assertRaises(ValueError):
-            g.final_evidence("STEP-03")
+            g.final_evidence("STEP-04")
+
+    def test_step03_registered(self):
+        self.assertIs(g.VALIDATORS["STEP-03"], g.wallet_final)
+
+    def test_step03_evidence(self):
+        with patch.object(g.k, "git", return_value="1"):
+            report, rel = g.wallet_final()
+            self.assertTrue(report["funding_sufficient"])
+            self.assertEqual(rel.name, "step03-cost-estimate-001.json")
+
+    def test_step03_rejects_changed_history(self):
+        with patch.object(g.k, "git", return_value="2"):
+            with self.assertRaises(ValueError):
+                g.wallet_final()
 
     def test_request_deterministic(self):
         first = g.request("STEP-03", g.d.START, "body")
