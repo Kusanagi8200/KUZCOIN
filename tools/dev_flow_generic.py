@@ -81,7 +81,34 @@ def simulation_final():
     return report, rel
 
 
-VALIDATORS = {"STEP-03": wallet_final, "STEP-04": simulation_final}
+def deployment_final():
+    rel = k.REPORTS / "step05-deployment-001.json"
+    raw = k.committed(rel)
+    report = json.loads(raw)
+    wallets = json.loads(k.committed(k.REPORTS / "step03-wallet-create-001.json"))
+    addresses = wallets["public_addresses"]
+    k.check(raw == k.encode(report)
+            and report["project"] == "KUZCOIN"
+            and report["step"] == "STEP-05"
+            and report["step_id"] == "KUZCOIN-05-DEPLOYMENT-001"
+            and report["step_status"] == "PASS"
+            and report["chain_id"] == 84532
+            and report["deployer_address"] == addresses["deployer"]
+            and report["treasury_address"] == addresses["treasury"]
+            and report["deployment"] == "CONFIRMED"
+            and report["transaction_status"] == "SUCCESS"
+            and report["deployer_nonce"] == 1
+            and report["bytecode_present"] is True
+            and re.fullmatch(r"0x[0-9a-fA-F]{40}", report["contract_address"])
+            and report["contract_address"].lower() not in {a.lower() for a in addresses.values()}
+            and re.fullmatch(r"0x[0-9a-fA-F]{64}", report["transaction_hash"])
+            and re.fullmatch(r"[0-9a-f]{64}", report["bytecode_sha256"]),
+            "Invalid deployment evidence")
+    return report, rel
+
+
+VALIDATORS = {"STEP-03": wallet_final, "STEP-04": simulation_final,
+              "STEP-05": deployment_final}
 
 def validate_step(step):
     k.check(re.fullmatch(r"STEP-[0-9]{2}", step)
@@ -231,7 +258,7 @@ def process(step, command, publish=False):
     print("URL=" + item["url"])
 
 # Only reviewed transitions are enabled.
-TRANSITIONS = {"STEP-03": "STEP-04", "STEP-04": "STEP-05"}
+TRANSITIONS = {"STEP-03": "STEP-04", "STEP-04": "STEP-05", "STEP-05": "STEP-06"}
 
 
 def transition(step, publish=False):
