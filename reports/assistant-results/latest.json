@@ -1,28 +1,19 @@
 {
-  "schema_version": 1,
-  "project": "KUZCOIN",
-  "step": "STEP-01",
-  "step_id": "KUZCOIN-01-FHC2-PREFLIGHT-001",
-  "step_status": "REVIEW",
-  "next_action": "REVIEW_PREFLIGHT",
-  "provenance": "OPERATOR_REPORTED",
-  "observed_on": "2026-12-16",
   "metrics": {
-    "expected_host": 1,
-    "root_session": 1,
-    "git_in_path": 1,
-    "curl_in_path": 1,
-    "forge_in_path": 0,
-    "cast_in_path": 0,
-    "kuz_capture_linux_in_path": 0,
-    "checkout_in_search_scope": 0
+    "build_pass": 1,
+    "format_pass": 1,
+    "tests_failed": 0,
+    "tests_passed": 7,
+    "tests_skipped": 0
   },
-  "ci": {
-    "source_commit": "0afe8dbdd0e4cdf1439fb90d5b1a845fbfc89050",
-    "run_id": 46788283576,
-    "passed": 7,
-    "failed": 0,
-    "skipped": 0,
-    "fuzz_runs": 256
-  }
+  "next_action": "REVIEW_STEP_01",
+  "producer": "tools/gogit_public.py",
+  "producer_sha256": "157363cd88cbff0aa33044ac611d189ff4c85cac96d11182655e4da3851a480a",
+  "project": "KUZCOIN",
+  "provenance": "FHC2_LOCAL_FOUNDRY",
+  "schema_version": 1,
+  "source_commit": "66f4769dc59d3a3b5e1725f1bdf37c423031b499",
+  "step": "STEP-01",
+  "step_id": "KUZCOIN-01-FHC2-BUILD-001",
+  "step_status": "PASS"
 }

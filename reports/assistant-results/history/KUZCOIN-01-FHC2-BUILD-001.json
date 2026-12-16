@@ -1,0 +1,19 @@
+{
+  "metrics": {
+    "build_pass": 1,
+    "format_pass": 1,
+    "tests_failed": 0,
+    "tests_passed": 7,
+    "tests_skipped": 0
+  },
+  "next_action": "REVIEW_STEP_01",
+  "producer": "tools/gogit_public.py",
+  "producer_sha256": "157363cd88cbff0aa33044ac611d189ff4c85cac96d11182655e4da3851a480a",
+  "project": "KUZCOIN",
+  "provenance": "FHC2_LOCAL_FOUNDRY",
+  "schema_version": 1,
+  "source_commit": "66f4769dc59d3a3b5e1725f1bdf37c423031b499",
+  "step": "STEP-01",
+  "step_id": "KUZCOIN-01-FHC2-BUILD-001",
+  "step_status": "PASS"
+}
