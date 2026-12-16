@@ -107,8 +107,13 @@ def deployment_final():
     return report, rel
 
 
+def contract_final():
+    import gogit_contract as contract
+    return contract.read_report(), contract.REL
+
+
 VALIDATORS = {"STEP-03": wallet_final, "STEP-04": simulation_final,
-              "STEP-05": deployment_final}
+              "STEP-05": deployment_final, "STEP-06": contract_final}
 
 def validate_step(step):
     k.check(re.fullmatch(r"STEP-[0-9]{2}", step)
@@ -258,7 +263,7 @@ def process(step, command, publish=False):
     print("URL=" + item["url"])
 
 # Only reviewed transitions are enabled.
-TRANSITIONS = {"STEP-03": "STEP-04", "STEP-04": "STEP-05", "STEP-05": "STEP-06"}
+TRANSITIONS = {"STEP-03": "STEP-04", "STEP-04": "STEP-05", "STEP-05": "STEP-06", "STEP-06": "STEP-07"}
 
 
 def transition(step, publish=False):
