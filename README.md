@@ -4,7 +4,7 @@
 
 An open-source laboratory project to create and transfer an **ERC-20 test token** on **Base Sepolia**. The goal is to experiment with token creation, EVM wallets, blockchain transactions, free distribution, and possible future integration with KUZAI.ORG.
 
-> **Project status - December 16, 2026** --> STEP-01 local build and seven contract tests passed on FHC2. STEP-02 verified the public Base Sepolia RPC and chain ID 84532 on FHC2. Generic DEV-FLOW was merged in PR #8 with both CI workflows passing. STEP-03 START has a published receipt. The deployer and treasury wallets, test ETH, deployment simulation, contract deployment and distributions are pending. No contract has been deployed and no tokens have been distributed.
+> **Project status - December 16, 2026** --> Six of eight operational steps completed (75%). The Base Sepolia contract is deployed and its runtime bytecode, metadata, fixed supply and treasury balance are verified. STEP-07 START is published; transfer preflight is next. No test transfer or participant distribution has been authorized.
 
 ## Project specifications
 
@@ -32,9 +32,9 @@ An open-source laboratory project to create and transfer an **ERC-20 test token*
 [Evidence history](reports/assistant-results/history) |
 [START and FINAL workflow](docs/DEV-FLOW.md)
 
-The [FHC2 build report](reports/assistant-results/history/KUZCOIN-01-FHC2-BUILD-001.json) records seven passing contract tests. The [FHC2 network report](reports/assistant-results/history/KUZCOIN-02-FHC2-NETWORK-001.json) records a successful read-only Base Sepolia check. GOGIT reads the latest report and its matching immutable history; it does not collect or publish raw terminal output. GitHub Actions runs the Solidity and offline DEV-FLOW checks in separate workflows. The STEP-01 START and FINAL posts are in the Development Log; the STEP-02 FINAL has a [publication receipt](automation/dev-flow/receipts/STEP-02-final.json). STEP-03 START has a [publication receipt](automation/dev-flow/receipts/STEP-03-start.json) for [Discussion #9](https://github.com/Kusanagi8200/KUZCOIN/discussions/9). Wallet readiness remains unverified.
+The [FHC2 build report](reports/assistant-results/history/KUZCOIN-01-FHC2-BUILD-001.json) records seven passing contract tests. The [FHC2 network report](reports/assistant-results/history/KUZCOIN-02-FHC2-NETWORK-001.json) records a successful read-only Base Sepolia check. GOGIT reads the latest report and its matching immutable history; it does not collect or publish raw terminal output. GitHub Actions runs the Solidity and offline DEV-FLOW checks in separate workflows. The STEP-01 START and FINAL posts are in the Development Log; the STEP-02 FINAL has a [publication receipt](automation/dev-flow/receipts/STEP-02-final.json). STEP-03 START has a [publication receipt](automation/dev-flow/receipts/STEP-03-start.json) for [Discussion #9](https://github.com/Kusanagi8200/KUZCOIN/discussions/9). Wallet creation, funding, simulation, deployment and contract verification are complete. See the [current STEP-07 report](reports/assistant-results/latest.json).
 
-The [generic DEV-FLOW engine](tools/dev_flow_generic.py) supports explicit START and FINAL commands for STEP-03 onward. FINAL requires a registered step-specific validator; none is registered yet. Automatic lifecycle triggering and generic GOGIT reader integration remain pending. See [DEV-FLOW](docs/DEV-FLOW.md) and [PR #8](https://github.com/Kusanagi8200/KUZCOIN/pull/8).
+The [generic DEV-FLOW engine](tools/dev_flow_generic.py) supports explicit START and FINAL commands for STEP-03 onward. FINAL requires a registered step-specific validator. Validators and reviewed transitions are implemented through STEP-06; STEP-07 START is published. GOGIT supports the current opening status. Publication uses protected PRs and bounded REST CI polling. See [DEV-FLOW](docs/DEV-FLOW.md) and [PR #8](https://github.com/Kusanagi8200/KUZCOIN/pull/8).
 
 ## Repository structure
 
@@ -81,10 +81,10 @@ Base Sepolia does not require a website account to access its public RPC or hold
 
 1. **Initialize** the repository, contract, and documentation. Completed.
 2. **Build and test locally** on FHC2; verify the Base Sepolia RPC and chain ID. Completed with GOGIT reports.
-3. **Prepare** separate deployer and treasury wallets, securely back up their recovery material, then obtain Base Sepolia test ETH. Pending separate authorization.
-4. **Simulate** deployment without broadcasting; **deploy** on Base Sepolia only after separate explicit approval.
-5. **Verify** the contract address, total supply, and treasury balance on the explorer.
-6. **Test KUZ transfers** between two independent wallets, including test ETH transaction fees.
+3. **Prepare** separate deployer and treasury wallets, securely back up their recovery material, then obtain Base Sepolia test ETH. Completed.
+4. **Simulate** and **deploy** on Base Sepolia. Completed after explicit approval.
+5. **Verify** contract address, runtime bytecode, total supply and treasury balance. Completed; explorer source verification remains unconfirmed.
+6. **Test KUZ transfers** between two independent wallets, including test ETH transaction fees. Active; preflight only.
 7. **Distribute KUZ for free**, initially through a manual and auditable workflow.
 8. **Consider a KUZAI.ORG interface** only after the manual workflow and security controls are validated.
 

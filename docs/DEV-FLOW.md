@@ -2,7 +2,7 @@
 
 The historical START/FINAL Discussion workflow covers STEP-01 local Foundry validation. A generic engine for STEP-03 onward was merged in PR #8. START opens that thread and FINAL adds one evidence-based comment. The completed STEP-02 Base Sepolia network checkpoint uses a single FINAL Discussion post in **Development Log**, with no retrospective START. No posts are sent to LinkedIn, YouTube or other repositories. No private keys, deployments or on-chain transactions are involved.
 
-STEP-01 START and FINAL are published with matching receipts. A separate [STEP-02 network producer](STEP-02-GOGIT.md) has published a sanitized Base Sepolia chain-ID report. The STEP-02 FINAL opens one Discussion containing the checked report link; it closes only the read-only network checkpoint. Wallets and funding remain pending. The STEP-02 FINAL [receipt](../automation/dev-flow/receipts/STEP-02-final.json) records Discussion #7. The STEP-03 START [receipt](../automation/dev-flow/receipts/STEP-03-start.json) records Discussion #9. These receipts record publication readback by the tools; they are not independent live Discussion checks.
+STEP-01 START and FINAL are published with matching receipts. A separate [STEP-02 network producer](STEP-02-GOGIT.md) has published a sanitized Base Sepolia chain-ID report. The STEP-02 FINAL opens one Discussion containing the checked report link; it closes only the read-only network checkpoint. Wallets and funding were pending at that historical checkpoint; STEP-03 is now complete. The STEP-02 FINAL [receipt](../automation/dev-flow/receipts/STEP-02-final.json) records Discussion #7. The STEP-03 START [receipt](../automation/dev-flow/receipts/STEP-03-start.json) records Discussion #9. These receipts record publication readback by the tools; they are not independent live Discussion checks.
 
 ## Read results
 
@@ -37,7 +37,7 @@ The producer only publishes fixed numeric results, controlled identifiers and so
 
 For STEP-02, `python3 -B tools/gogit_network.py` previews the read-only RPC check. `--publish` requires explicit authorization and writes the controlled network report to latest and immutable history. The `GOGIT` reader selects the validator for the step identified by latest. It never publishes and does not infer a wallet, funding or deployment status from a network PASS.
 
-Before each Git write the tool verifies a timestamped Git bundle and its SHA-256 under the local Git directory. It checks staged paths and content, commits only the intended files, performs a normal push and checks synchronization. A branch rule that disallows direct pushes will block publication. Never force a push.
+Before each Git write the tool verifies a timestamped Git bundle and its SHA-256 under the local Git directory. It checks staged paths and content, commits only the intended files, pushes a dedicated publication branch, opens a PR, waits for all three mandatory CI workflows through bounded REST polling, merges and verifies synchronization. Never force a push.
 
 ## Generic engine (STEP-03 onward)
 
@@ -50,12 +50,12 @@ python3 -B tools/dev_flow_generic.py START-DEV-FLOW --step STEP-03 --publish
 
 The second command is an explicitly authorized publication, not a preview. STEP-03 START is already recorded; repeating it should verify the existing receipt and matching remote post rather than create a duplicate.
 
-FINAL uses `python3 -B tools/dev_flow_generic.py FINAL-DEV-FLOW --step STEP-03` and requires a registered acceptance validator. STEP-03 has a registered validator and a published FINAL receipt. The generic engine reads committed START drafts but does not yet pin their digests as the legacy engine does. Initial unit tests do not cover all publication and recovery scenarios. The reviewed STEP-03 to STEP-04 transition runs on FINAL or explicit ADVANCE. Generic GOGIT CLI dispatch and unattended scheduling remain pending. The legacy GOGIT CLI supports STEP-01 and STEP-02 only.
+FINAL uses `python3 -B tools/dev_flow_generic.py FINAL-DEV-FLOW --step STEP-03` and requires a registered acceptance validator. STEP-03 has a registered validator and a published FINAL receipt. The generic engine reads committed START drafts but does not yet pin their digests as the legacy engine does. Initial unit tests do not cover all publication and recovery scenarios. The reviewed STEP-03 to STEP-04 transition runs on FINAL or explicit ADVANCE. Reviewed transitions extend through STEP-06 to STEP-07. GOGIT dispatch supports STEP-01, STEP-02, STEP-06 and STEP-07 opening status. Unattended scheduling and universal step dispatch remain pending.
 
 ## Recovery
 
 - Requests are reserved in `automation/dev-flow/requests/` before a GitHub mutation. Receipts in `automation/dev-flow/receipts/` record the request SHA-256, source commit, GitHub URL and timestamp after remote readback.
-- A repeated command verifies the existing publication. After a lost response it can record a missing receipt only if the remote post matches exactly. A missing or ambiguous post with an existing request blocks further sends.
+- A repeated command verifies the existing publication. After a lost response it can record a missing receipt only if the remote post matches exactly. A missing or ambiguous post with an existing request blocks further sends by default. Explicit START recovery with --resume requires operator review; never use it after an uncertain send without reconciliation.
 - On a failed write or push, stop. Check the working tree, remote commit, request, thread and receipt. Preserve any unpushed commit. Do not remove the request or send a second post to work around an uncertain result.
 - Review new step identifiers, the draft digest, the allowed metrics and test expectations together before extending this workflow to another step. A FINAL comment does not automatically close the GitHub thread.
 
@@ -64,3 +64,7 @@ THE KUZ NETWORK - KUSANAGI8200
 ## Reviewed lifecycle transition
 
 `python3 -B tools/dev_flow_generic.py ADVANCE --step STEP-03 --publish` verifies or publishes FINAL, then verifies or publishes the reviewed STEP-04 START. Without `--publish`, it previews only. Unknown transitions fail closed. No blockchain operation is invoked. Future transitions require reviewed drafts and validators.
+
+## Current checkpoint
+
+STEP-06 FINAL and STEP-07 START are published. The current report is [KUZCOIN-07-START-001](../reports/assistant-results/history/KUZCOIN-07-START-001.json). The corrected transport waits up to 900 seconds for mandatory CI registration and completion, polling every 10 seconds. Failed or ambiguous checks block merging. PR #39 and the subsequent STEP-07 status publication passed. This does not authorize a transfer.
