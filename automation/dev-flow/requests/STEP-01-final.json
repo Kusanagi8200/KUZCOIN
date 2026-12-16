@@ -1,0 +1,8 @@
+{
+  "body_sha256": "bc39dfbea8e2126718210fed4bd9d8d638a3f0799516ba4bf294a6c4971b8589",
+  "command": "FINAL-DEV-FLOW",
+  "report": "reports/assistant-results/history/KUZCOIN-01-FHC2-BUILD-001.json",
+  "report_sha256": "821e88021d79c8ac57b4009c69c0325da518de5d90bd0e46ed1623af6dc833bc",
+  "schema_version": 1,
+  "step": "STEP-01"
+}
