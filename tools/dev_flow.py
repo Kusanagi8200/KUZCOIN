@@ -207,8 +207,14 @@ def main():
             k.check(not args.publish, "GOGIT is read-only")
             k.ready()
             step = json.loads(k.committed(k.LATEST)).get("step")
-            k.check(step in (k.STEP, network.STEP), "Unknown report step")
-            print(json.dumps((reports if step == k.STEP else network).read_report(), indent=2))
+            if step == "STEP-06":
+                import gogit_contract as contract
+                report = contract.read_report()
+                k.check(k.encode(report) == k.committed(k.LATEST), "Latest differs")
+            else:
+                k.check(step in (k.STEP, network.STEP), "Unknown report step")
+                report = (reports if step == k.STEP else network).read_report()
+            print(json.dumps(report, indent=2))
         else:
             if args.publish:
                 k.test_flow()
