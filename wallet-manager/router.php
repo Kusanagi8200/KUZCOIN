@@ -12,7 +12,7 @@ header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/',PHP_URL_PATH);
-if (!in_array($path,['/','/index.php','/api.php'],true)) {
+if (!in_array($path,['/','/index.php','/api.php','/assets/img/kuz_network_logo_transparent.png','/assets/fonts/Anta-Regular.ttf'],true)) {
     http_response_code(404); exit;
 }
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') {
@@ -24,5 +24,15 @@ $password = $_SERVER['PHP_AUTH_PW'] ?? '';
 if (!$hash || $user !== 'kuzadmin' || !password_verify($password,$hash)) {
     header('WWW-Authenticate: Basic realm="KUZCOIN read-only"');
     http_response_code(401); exit;
+}
+if ($path === '/assets/fonts/Anta-Regular.ttf') {
+    header('Content-Type: font/ttf');
+    readfile(__DIR__.'/public/assets/fonts/Anta-Regular.ttf');
+    exit;
+}
+if ($path === '/assets/img/kuz_network_logo_transparent.png') {
+    header('Content-Type: image/png');
+    readfile(__DIR__.'/public/assets/img/kuz_network_logo_transparent.png');
+    exit;
 }
 require __DIR__.'/public/'.($path === '/api.php' ? 'api.php' : 'index.php');
