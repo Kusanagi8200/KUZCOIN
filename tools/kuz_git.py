@@ -1,0 +1,173 @@
+"""GitHub and Git checks shared by the KUZCOIN command-line tools."""
+import fcntl
+import hashlib
+import json
+import os
+import subprocess
+import sys
+from contextlib import contextmanager
+from datetime import datetime, timezone
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+
+ROOT = Path(__file__).resolve().parents[1]
+OWNER = "Kusanagi8200"
+REPO = f"{OWNER}/KUZCOIN"
+URL = f"https://github.com/{REPO}"
+REPORTS = Path("reports/assistant-results")
+LATEST = REPORTS / "latest.json"
+STEP = "STEP-01"
+
+
+def check(ok, reason):
+    if not ok:
+        raise ValueError(reason)
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def encode(obj):
+    return (json.dumps(obj, sort_keys=True, indent=2) + "\n").encode()
+
+
+def now():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def run(*args, data=None, timeout=90):
+    # Never relay arbitrary tool output or command arguments to a public report.
+    result = subprocess.run(args, cwd=ROOT, input=data, capture_output=True,
+                            timeout=timeout, env={**os.environ, "GIT_TERMINAL_PROMPT": "0",
+                                                 "GIT_OPTIONAL_LOCKS": "0", "GH_PROMPT_DISABLED": "1"})
+    check(result.returncode == 0, f"{Path(args[0]).name} failed, code {result.returncode}")
+    return result.stdout
+
+
+def git(*args):
+    return run("git", *args).decode().strip()
+
+
+def api(endpoint, payload=None):
+    args = ["gh", "api", "--hostname", "github.com", endpoint]
+    if payload is not None:
+        args += ["--input", "-"]
+    result = json.loads(run(*args, data=encode(payload) if payload is not None else None))
+    check(isinstance(result, dict) and not result.get("errors"), "GitHub API rejected the request")
+    return result
+
+
+def safe_path(relative):
+    path = ROOT / relative
+    check(path.is_relative_to(ROOT) and path.resolve() == path and not path.is_symlink(),
+          "Unexpected path or symlink")
+    return path
+
+
+def committed(relative, ref="HEAD"):
+    data = run("git", "show", f"{ref}:{relative}")
+    if ref == "HEAD":
+        check(safe_path(relative).read_bytes() == data, "Local source differs from HEAD")
+    return data
+
+
+def ready():
+    check(git("rev-parse", "--show-toplevel") == str(ROOT), "Wrong working directory")
+    check(git("branch", "--show-current") == "main", "Use main")
+    check(not git("status", "--porcelain"), "Working tree must be clean")
+    valid = {URL, URL + ".git", f"git@github.com:{REPO}.git", f"git@github.com:{REPO}"}
+    for options in ([], ["--push"]):
+        check(git("remote", "get-url", *options, "--all", "origin") in valid, "Unexpected origin")
+    head = git("rev-parse", "HEAD")
+    check(head == git("rev-parse", "origin/main"), "Tracking branch differs")
+    check(git("ls-remote", "origin", "refs/heads/main").split() == [head, "refs/heads/main"],
+          "Remote main differs")
+    check(api("user").get("login") == OWNER, "Unexpected GitHub identity")
+    return head
+
+
+def test_flow():
+    check(safe_path("tests/test_dev_flow.py").is_file(), "Missing publication tests")
+    run(sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests", timeout=180)
+    print("DEV_FLOW_TESTS=PASS")
+
+
+@contextmanager
+def lock():
+    # A lock on the Git directory releases automatically on process exit.
+    fd = os.open(git("rev-parse", "--absolute-git-dir"), os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        yield
+    finally:
+        os.close(fd)
+
+
+def backup(head):
+    folder = Path(git("rev-parse", "--absolute-git-dir")) / "kuzcoin-backups"
+    check(not folder.is_symlink(), "Unsafe backup location")
+    folder.mkdir(mode=0o700, exist_ok=True)
+    bundle = folder / (datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ") + ".bundle")
+    check(not bundle.exists() and not bundle.is_symlink(), "Backup already exists")
+    git("bundle", "create", str(bundle), "--all")
+    git("bundle", "verify", str(bundle))
+    check(git("bundle", "list-heads", str(bundle), "refs/heads/main").split()
+          == [head, "refs/heads/main"], "Backup is missing main")
+    digest = sha(bundle.read_bytes())
+    sidecar = bundle.with_suffix(".bundle.sha256")
+    with sidecar.open("x") as out:
+        out.write(f"{digest}  {bundle.name}\n")
+    check(sha(bundle.read_bytes()) == sidecar.read_text().split()[0], "Backup checksum failed")
+    print("BACKUP_SHA256=" + digest)
+
+
+def publish_files(head, files, message):
+    """Only store explicitly selected paths. Never reset, force or retry on failure."""
+    check(ready() == head, "Base changed")
+    for rel in files:
+        dest = safe_path(rel)
+        if dest.exists():
+            check(rel == LATEST, "Immutable file already exists")
+            committed(rel)
+    backup(head)
+    for rel, data in files.items():
+        dest = safe_path(rel)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if rel == LATEST:
+            with NamedTemporaryFile(dir=dest.parent, delete=False) as tmp:
+                tmp.write(data)
+            os.replace(tmp.name, dest)
+        else:
+            with dest.open("xb") as out:
+                out.write(data)
+        check(dest.read_bytes() == data, "Write verification failed")
+    paths = sorted(map(str, files))
+    git("add", "--", *paths)
+    check(git("diff", "--cached", "--name-only").splitlines() == paths, "Unexpected index")
+    git("diff", "--cached", "--check")
+    for path, data in files.items():
+        check(run("git", "show", f":{path}") == data, "Unexpected staged data")
+    git("commit", "-m", message, "--", *paths)
+    tip = git("rev-parse", "HEAD")
+    check(git("rev-parse", "HEAD^") == head and not git("status", "--porcelain")
+          and git("diff", "--name-only", head, tip).splitlines() == paths, "Commit differs")
+    for path, data in files.items():
+        check(committed(path) == data, "Committed data differs")
+    git("push", "origin", "HEAD:refs/heads/main")
+    check(ready() == tip, "Synchronization check failed")
+    print("SYNCED_COMMIT=" + tip)
+    return tip
+
+
+def execute(action):
+    print("##### SECTION RESULTS FOR ASSISTANT ######")
+    try:
+        action()
+    except (OSError, KeyError, TypeError, IndexError, UnicodeError, json.JSONDecodeError,
+            subprocess.SubprocessError) as exc:
+        print("STATUS=BLOCKED\nERROR=" + type(exc).__name__)
+        raise SystemExit(1) from None
+    except ValueError as exc:
+        print("STATUS=BLOCKED\nERROR=" + str(exc))
+        raise SystemExit(1) from None

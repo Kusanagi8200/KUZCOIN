@@ -26,6 +26,14 @@ An open-source laboratory project to create and transfer an **ERC-20 test token*
 
 **KUZ test tokens have no guaranteed monetary value** and are not an investment product. This project does not provide an exchange for real ETH. The contract is deliberately simple: no transfer tax, token sale, public mint function, proxy, or privileged administrator.
 
+## Development log
+
+[Latest GOGIT result](reports/assistant-results/latest.json) |
+[Evidence history](reports/assistant-results/history) |
+[START and FINAL workflow](docs/DEV-FLOW.md)
+
+The initial local preflight is under review. The [reference CI run](https://github.com/Kusanagi8200/KUZCOIN/actions/runs/46788283576) passed all seven tests. A local build still needs separate evidence.
+
 ## Repository structure
 
 | Path | Purpose |

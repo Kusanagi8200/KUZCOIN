@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "project": "KUZCOIN",
+  "step": "STEP-01",
+  "step_id": "KUZCOIN-01-FHC2-PREFLIGHT-001",
+  "step_status": "REVIEW",
+  "next_action": "REVIEW_PREFLIGHT",
+  "provenance": "OPERATOR_REPORTED",
+  "observed_on": "2026-12-16",
+  "metrics": {
+    "expected_host": 1,
+    "root_session": 1,
+    "git_in_path": 1,
+    "curl_in_path": 1,
+    "forge_in_path": 0,
+    "cast_in_path": 0,
+    "kuz_capture_linux_in_path": 0,
+    "checkout_in_search_scope": 0
+  },
+  "ci": {
+    "source_commit": "0afe8dbdd0e4cdf1439fb90d5b1a845fbfc89050",
+    "run_id": 46788283576,
+    "passed": 7,
+    "failed": 0,
+    "skipped": 0,
+    "fuzz_runs": 256
+  }
+}
