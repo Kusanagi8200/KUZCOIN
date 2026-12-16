@@ -1,0 +1,12 @@
+{
+  "broadcast": false,
+  "github_url": "https://github.com/Kusanagi8200/KUZCOIN/discussions/37",
+  "next_action": "STEP_07_TRANSFER_PREFLIGHT",
+  "prior_final_receipt_sha256": "677d3a1ddb9f260b62b28b9b8e2798195d8ee8534b010e24b99522839f9e7d46",
+  "project": "KUZCOIN",
+  "schema_version": 2,
+  "start_receipt_sha256": "1bf548a3d122bcc9dc536ec05435e49292dcd42c45894798ffe15152b4e3c4d1",
+  "step": "STEP-07",
+  "step_id": "KUZCOIN-07-START-001",
+  "step_status": "IN_PROGRESS"
+}
