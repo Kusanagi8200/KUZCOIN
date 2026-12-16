@@ -123,6 +123,27 @@ def backup(head):
     print("BACKUP_SHA256=" + digest)
 
 
+def verify_publication_ci(tip):
+    """Use REST rather than gh pr checks --json (absent in gh 2.45)."""
+    for workflow, name in ((456585990, "php"), (456393057, "offline-tests"),
+                           (437734243, "solidity")):
+        result = api(f"repos/{REPO}/actions/workflows/{workflow}/runs"
+                     f"?head_sha={tip}&event=pull_request&per_page=100")
+        runs = result["workflow_runs"]
+        check(result["total_count"] == len(runs) == 1,
+              "Mandatory CI missing or ambiguous: " + name)
+        item = runs[0]
+        check(item["head_sha"] == tip and item["event"] == "pull_request"
+              and item["status"] == "completed" and item["conclusion"] == "success",
+              "Mandatory CI unsuccessful: " + name)
+        jobs = api(f"repos/{REPO}/actions/runs/{item['id']}/jobs?per_page=100")
+        matches = [job for job in jobs["jobs"] if job["name"] == name]
+        check(jobs["total_count"] == len(jobs["jobs"]) and len(matches) == 1
+              and matches[0]["status"] == "completed"
+              and matches[0]["conclusion"] == "success",
+              "Mandatory CI job unsuccessful: " + name)
+
+
 def merge_publication(head, tip):
     """Publish a reviewed commit through a PR, never directly to main."""
     branch = "automation/publication-" + tip
@@ -137,12 +158,13 @@ def merge_publication(head, tip):
     # GitHub could merge immediately. Explicitly verify all three jobs first.
     run("gh", "pr", "checks", url, "--repo", REPO, "--watch",
         "--interval", "10", timeout=900)
-    checks = json.loads(run("gh", "pr", "checks", url, "--repo", REPO,
-                            "--json", "name,state"))
-    for name in ("php", "offline-tests", "solidity"):
-        matches = [item for item in checks if item["name"] == name]
-        check(len(matches) == 1 and matches[0]["state"] == "SUCCESS",
-              "Mandatory CI missing or unsuccessful: " + name)
+    verify_publication_ci(tip)
+    pr = api(f"repos/{REPO}/pulls/{url.rsplit('/', 1)[1]}")
+    check(pr["head"]["sha"] == tip and pr["base"]["sha"] == head
+          and pr["base"]["ref"] == "main" and pr["state"] == "open",
+          "Publication PR changed before merge")
+    check(git("ls-remote", "origin", "refs/heads/main").split()
+          == [head, "refs/heads/main"], "Remote main changed before merge")
     run("gh", "pr", "merge", url, "--repo", REPO, "--auto", "--merge",
         "--match-head-commit", tip)
     # Checks can finish before GitHub records the merge.
