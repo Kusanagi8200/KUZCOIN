@@ -1,0 +1,28 @@
+{
+  "broadcast": false,
+  "build": "PASS",
+  "chain_id": 84532,
+  "contract_sha256": "3bebf629f629da6ba0de6cfb85f8957243f751b2487801212e7761a388407227",
+  "contract_tests": "PASS",
+  "deploy_script_sha256": "a105230ac93f489b185eb3b695bf6a7b21b9c8f735055baa537f7141f29d2242",
+  "deployer_balance_wei": 100000000000000,
+  "deployment": "NOT_PERFORMED",
+  "dev_flow_tests": "PASS",
+  "estimated_cost_wei": 7915061000000,
+  "format": "PASS",
+  "funding_sufficient": true,
+  "next_action": "STEP_04_FINAL_REVIEW",
+  "project": "KUZCOIN",
+  "public_addresses": {
+    "deployer": "0x3697940a64ef8283f0eDF7E113ab91733a196A56",
+    "treasury": "0x28d79036b84375CaAd107A1554BAc28d0Cd7e085"
+  },
+  "required_balance_wei": 15830122000000,
+  "safety_multiplier": 2,
+  "schema_version": 1,
+  "simulation": "PASS",
+  "source_commit": "3d0c88b663514b83013613a2743cbd9f770bc2ea",
+  "step": "STEP-04",
+  "step_id": "KUZCOIN-04-SIMULATION-001",
+  "step_status": "PASS"
+}
