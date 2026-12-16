@@ -15,6 +15,7 @@ sys.path.insert(0, str(SOURCE / "tools"))
 import dev_flow as d
 import gogit_public as g
 import gogit_network as n
+import dev_flow_network as dn
 import kuz_git as k
 
 
@@ -38,8 +39,9 @@ class Flow(unittest.TestCase):
         k.git("init", "--quiet", "-b", "main")
         k.git("config", "user.name", "Local Test")
         k.git("config", "user.email", "test@example.invalid")
-        for path in (d.DRAFT, g.history(g.BASELINE), g.PRODUCER, n.PRODUCER, Path("tools/kuz_git.py"),
-                     Path("tools/dev_flow.py")):
+        for path in (d.DRAFT, dn.DRAFT, g.history(g.BASELINE), g.PRODUCER, n.PRODUCER,
+                     Path("tools/kuz_git.py"), Path("tools/dev_flow.py"),
+                     Path("tools/dev_flow_network.py")):
             (self.root / path).parent.mkdir(exist_ok=True, parents=True)
             shutil.copyfile(SOURCE / path, self.root / path)
         shutil.copyfile(SOURCE / g.history(g.BASELINE), self.root / k.LATEST)
@@ -102,6 +104,45 @@ class Flow(unittest.TestCase):
         metrics = dict(g.test_counts(sample_log()), build_pass=1, format_pass=1)
         data = k.encode(g.result(step, head, metrics))
         k.publish_files(head, {k.LATEST: data, g.history(step): data}, "build report")
+
+    def publish_network(self):
+        head = k.ready()
+        step = n.PREFIX + "001"
+        data = k.encode(n.result(step, head, {"cast_present": 1, "rpc_pass": 1,
+                                              "chain_id": n.CHAIN_ID}))
+        k.publish_files(head, {k.LATEST: data, n.history(step): data}, "network report")
+
+    def test_step_two_discussion_round_trip(self):
+        self.publish_network()
+        dn.process(dn.START, False)
+        self.assertFalse(self.posts)
+        dn.process(dn.START, True)
+        dn.process(dn.START, True)
+        dn.process(dn.FINAL, True)
+        dn.process(dn.FINAL, True)
+        self.assertEqual(self.posts, [d.CREATE, d.COMMENT])
+        self.assertIn("retrospective audit entry", self.threads[0]["body"])
+        self.assertIn("wallets", self.comments[0]["body"])
+        self.assertIn("KUZCOIN-02-FHC2-NETWORK-001.json", self.comments[0]["body"])
+        for command in (dn.START, dn.FINAL):
+            req, rec = dn.paths(command)
+            self.assertEqual(json.loads(k.committed(rec))["request_sha256"],
+                             k.sha(k.committed(req)))
+        self.assertEqual(k.ready(), k.git("rev-parse", "origin/main"))
+
+    def test_step_two_final_rejects_step_one_report(self):
+        dn.process(dn.START, True)
+        with self.assertRaisesRegex(ValueError, "Invalid STEP-02 report identifier"):
+            dn.process(dn.FINAL, True)
+        self.assertFalse(self.comments)
+
+    def test_step_two_unknown_post_blocks_duplicate(self):
+        self.publish_network()
+        with patch.object(dn.d, "send", side_effect=TimeoutError), self.assertRaises(TimeoutError):
+            dn.process(dn.START, True)
+        with self.assertRaisesRegex(ValueError, "Uncertain STEP-02 publication"):
+            dn.process(dn.START, True)
+        self.assertFalse(self.posts)
 
     def test_round_trip_and_duplicate_commands(self):
         d.process(d.START, True)
