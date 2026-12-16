@@ -19,8 +19,6 @@ class PublicationTransport(unittest.TestCase):
             calls.append(args)
             if args[:3] == ("gh", "pr", "create"):
                 return url.encode()
-            if args[:3] == ("gh", "pr", "checks") and "--json" in args:
-                return json.dumps(states).encode()
             if args[:3] == ("gh", "pr", "view"):
                 return json.dumps(dict(state="MERGED", headRefOid=tip,
                     baseRefName="main", mergeCommit=dict(oid=merged))).encode()
@@ -28,6 +26,8 @@ class PublicationTransport(unittest.TestCase):
 
         def git(*args):
             calls.append(args)
+            if args == ("ls-remote", "origin", "refs/heads/main"):
+                return head + " refs/heads/main"
             if args == ("rev-parse", "origin/main"):
                 return merged
             if args == ("rev-parse", merged + "^1"):
@@ -36,7 +36,20 @@ class PublicationTransport(unittest.TestCase):
                 return tip
             return ""
 
-        with patch.object(k, "run", side_effect=run), patch.object(k, "git", side_effect=git), patch.object(k, "ready", return_value=merged):
+        def api(endpoint):
+            if "/pulls/" in endpoint:
+                return dict(head=dict(sha=tip), base=dict(sha=head, ref="main"), state="open")
+            if "/workflows/" in endpoint:
+                workflow = int(endpoint.split("/workflows/")[1].split("/")[0])
+                return dict(total_count=1, workflow_runs=[dict(id=workflow, head_sha=tip,
+                    event="pull_request", status="completed", conclusion="success")])
+            workflow = int(endpoint.split("/runs/")[1].split("/")[0])
+            name = {456585990: "php", 456393057: "offline-tests", 437734243: "solidity"}[workflow]
+            jobs = [dict(name=name, status="completed", conclusion=item["state"].lower())
+                    for item in states if item["name"] == name]
+            return dict(total_count=len(jobs), jobs=jobs)
+
+        with patch.object(k, "api", side_effect=api), patch.object(k, "run", side_effect=run), patch.object(k, "git", side_effect=git), patch.object(k, "ready", return_value=merged):
             try:
                 result = k.merge_publication(head, tip)
             except ValueError as exc:
