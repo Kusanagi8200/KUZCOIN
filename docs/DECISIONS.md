@@ -42,4 +42,6 @@ These are minimal-prototype implementation choices, not evidence that a deployme
 - Technology and security scope of any KUZAI.ORG distribution interface.
 - Whether and how to publish a distribution transaction register.
 
-**THE KUZ NETWORK - KUSANAGI8200 - @2026**
+---
+
+##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**

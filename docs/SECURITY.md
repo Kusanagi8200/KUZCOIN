@@ -44,4 +44,6 @@ The initial contract uses the OpenZeppelin ERC-20 implementation.
 
 Having a deployment script in the repository **does not mean a contract has been deployed**.
 
-**THE KUZ NETWORK - KUSANAGI8200 - @2026**
+---
+
+##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**

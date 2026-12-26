@@ -139,4 +139,6 @@ The expected raw total supply is **10000000000000000000000000** base units. Veri
 
 Preserve the exact error message and stop at the first failure. Never retry a deployment or token transfer without first checking whether the previous transaction was already broadcast.
 
-**THE KUZ NETWORK - KUSANAGI8200 - @2026**
+---
+
+##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**

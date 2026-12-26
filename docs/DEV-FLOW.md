@@ -68,3 +68,7 @@ THE KUZ NETWORK - KUSANAGI8200
 ## Current checkpoint
 
 STEP-06 FINAL and STEP-07 START are published. The current report is [KUZCOIN-07-START-001](../reports/assistant-results/history/KUZCOIN-07-START-001.json). The corrected transport waits up to 900 seconds for mandatory CI registration and completion, polling every 10 seconds. Failed or ambiguous checks block merging. PR #39 and the subsequent STEP-07 status publication passed. This does not authorize a transfer.
+
+---
+
+##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**
