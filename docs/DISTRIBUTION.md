@@ -54,4 +54,6 @@ In this example, **25 ether** is only a unit conversion performed by Cast: 25 mu
 
 A KUZAI.ORG request form could store a public wallet address and a token request without collecting secrets. The actual transfer would require an isolated signing service with quotas, idempotency, logging, and abuse prevention. That service is **not part of the current prototype**.
 
-**THE KUZ NETWORK - KUSANAGI8200 - @2026**
+---
+
+##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**

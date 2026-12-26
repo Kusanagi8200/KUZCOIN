@@ -58,4 +58,6 @@ GitHub stores source, CI results, sanitized GOGIT evidence and DEV-FLOW requests
 
 A distribution API would need address validation, anti-abuse limits, transaction logging, idempotency, retry handling, and controls against duplicate payouts. **Never place signing private keys inside a public PHP/JavaScript page, a Git repository, or Apache-served files.**
 
-**THE KUZ NETWORK - KUSANAGI8200 - @2026**
+---
+
+##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**
