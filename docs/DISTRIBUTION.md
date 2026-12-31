@@ -56,4 +56,4 @@ A KUZAI.ORG request form could store a public wallet address and a token request
 
 ---
 
-##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**
+##### **`THE KUZ NETWORK - KUSANAGI8200 - @2027`**
