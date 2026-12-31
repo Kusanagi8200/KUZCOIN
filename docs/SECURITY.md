@@ -46,4 +46,4 @@ Having a deployment script in the repository **does not mean a contract has been
 
 ---
 
-##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**
+##### **`THE KUZ NETWORK - KUSANAGI8200 - @2027`**

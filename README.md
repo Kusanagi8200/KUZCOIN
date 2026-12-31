@@ -149,4 +149,4 @@ The token contract and wallet balances live on Base Sepolia. **Neither a self-ho
 
 ---
 
-##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**
+##### **`THE KUZ NETWORK - KUSANAGI8200 - @2027`**
